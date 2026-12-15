@@ -2,7 +2,7 @@ from django.contrib import admin
 from .models import (
     SiteConfiguration, EmailVerificationOTP, Instructor, Course, Module, Lesson, LessonProgress, LearningActivity,
     AccountRecoveryLog, Expense, CourseMaterial, CollaboratingInstitution, InstructorRequest, CourseRevenue,
-    EnglishLevelTest, AnonymousQuizAttempt, Quiz, Question, Answer, QuizAttempt, CourseEnrollment, CourseEvaluation
+    Quiz, Question, Answer, QuizAttempt, CourseEnrollment, CourseEvaluation
 )
 
 
@@ -150,27 +150,6 @@ class SiteConfigurationAdmin(admin.ModelAdmin):
 
 admin.site.register(LearningActivity)
 admin.site.register(EmailVerificationOTP)
-
-
-@admin.register(EnglishLevelTest)
-class EnglishLevelTestAdmin(admin.ModelAdmin):
-    list_display = ['title', 'test_mode', 'total_questions', 'time_limit_minutes', 'is_active', 'created_at']
-    list_filter = ['test_mode', 'is_active', 'created_at']
-    search_fields = ['title', 'description']
-
-
-@admin.register(AnonymousQuizAttempt)
-class AnonymousQuizAttemptAdmin(admin.ModelAdmin):
-    list_display = ['session_key', 'test', 'score', 'passed', 'ip_address', 'attempted_at']
-    list_filter = ['passed', 'attempted_at', 'test']
-    search_fields = ['session_key', 'ip_address']
-    readonly_fields = ['session_key', 'test', 'quiz', 'score', 'passed', 'questions_asked', 'ip_address', 'user_agent', 'attempted_at']
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
 
 
 @admin.register(Quiz)

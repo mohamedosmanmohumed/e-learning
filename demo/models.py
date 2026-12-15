@@ -994,63 +994,6 @@ class QuizAttempt(models.Model):
         return f"{self.user.username} - {self.quiz.title} ({self.score}% - {'Passed' if self.passed else 'Failed'})"
 
 
-class EnglishLevelTest(models.Model):
-    """
-    Standalone English level test for public access (no login required)
-    """
-    TEST_MODE_CHOICES = [
-        ('quick', 'Quick Check'),
-        ('standard', 'Standard (Recommended)'),
-        ('full', 'Full Test'),
-    ]
-
-    title = models.CharField(max_length=200, default='English Level Test')
-    description = models.TextField(blank=True, null=True)
-    test_mode = models.CharField(max_length=20, choices=TEST_MODE_CHOICES, default='standard')
-    total_questions = models.IntegerField(default=30, help_text='Number of questions to show per test')
-    time_limit_minutes = models.IntegerField(default=25, help_text='Time limit in minutes (0 for no limit)')
-    is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        verbose_name = 'English Level Test'
-        verbose_name_plural = 'English Level Tests'
-        ordering = ['-created_at']
-
-    def __str__(self):
-        return f"{self.title} - {self.get_test_mode_display()}"
-
-
-class AnonymousQuizAttempt(models.Model):
-    """
-    Track quiz attempts for anonymous users (no login required)
-    Prevents cheating by tracking session and showing non-repetitive questions
-    """
-    session_key = models.CharField(max_length=40, db_index=True, help_text='Django session key to identify anonymous user')
-    test = models.ForeignKey(EnglishLevelTest, on_delete=models.CASCADE, related_name='attempts', null=True, blank=True)
-    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='anonymous_attempts', null=True, blank=True)
-    score = models.DecimalField(max_digits=5, decimal_places=2, help_text='Percentage score (e.g., 75.5 for 75.5%)')
-    passed = models.BooleanField(default=False)
-    questions_asked = models.JSONField(default=list, help_text='List of question IDs already shown to this session')
-    time_taken_seconds = models.IntegerField(default=0, help_text='Time taken to complete the test in seconds')
-    ip_address = models.GenericIPAddressField(null=True, blank=True)
-    user_agent = models.TextField(blank=True)
-    attempted_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        verbose_name = 'Anonymous Quiz Attempt'
-        verbose_name_plural = 'Anonymous Quiz Attempts'
-        ordering = ['-attempted_at']
-        indexes = [
-            models.Index(fields=['session_key', 'attempted_at']),
-        ]
-
-    def __str__(self):
-        test_name = self.test.title if self.test else (self.quiz.title if self.quiz else 'Unknown')
-        return f"Session {self.session_key[:8]}... - {test_name} ({self.score}%)"
-
-
 def user_role(user):
     if not user.is_authenticated:
         return None

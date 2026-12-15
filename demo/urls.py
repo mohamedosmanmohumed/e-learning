@@ -15,9 +15,6 @@ urlpatterns = [
 
     # Main pages
     path('', views.landing_page, name='landing_page'),
-    path('english-test/', views.public_english_test, name='public_english_test'),
-    path('english-test/<str:mode>/', views.public_english_test, name='public_english_test_mode'),
-    path('english-test-results/', views.english_test_results, name='english_test_results'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('enrolled-courses/', views.enrolled_courses, name='enrolled_courses'),
     path('certificates/', views.certificates, name='certificates'),
