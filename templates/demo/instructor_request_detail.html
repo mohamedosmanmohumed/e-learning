@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Review Instructor Request - Management{% endblock %}
+{% block page_title %}Review Instructor Request{% endblock %}
+{% block page_subtitle %}Review {{ request_obj.full_name }}'s application{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+            <h2 class="font-display font-bold text-xl text-gray-900 dark:text-white">Application Details</h2>
+        </div>
+
+        <div class="p-6 space-y-6">
+            <!-- Applicant Information -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-3">Personal Information</h3>
+                    <div class="space-y-2">
+                        <p><span class="text-sm text-gray-500 dark:text-gray-400">Name:</span> <span class="text-gray-900 dark:text-white">{{ request_obj.full_name }}</span></p>
+                        <p><span class="text-sm text-gray-500 dark:text-gray-400">Email:</span> <span class="text-gray-900 dark:text-white">{{ request_obj.email }}</span></p>
+                        {% if request_obj.phone_number %}
+                        <p><span class="text-sm text-gray-500 dark:text-gray-400">Phone:</span> <span class="text-gray-900 dark:text-white">{{ request_obj.phone_number }}</span></p>
+                        {% endif %}
+                        {% if request_obj.title %}
+                        <p><span class="text-sm text-gray-500 dark:text-gray-400">Title:</span> <span class="text-gray-900 dark:text-white">{{ request_obj.title }}</span></p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-3">Application Status</h3>
+                    <div class="space-y-2">
+                        <p><span class="text-sm text-gray-500 dark:text-gray-400">Status:</span>
+                            {% if request_obj.status == 'pending' %}
+                            <span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-full text-xs font-medium">Pending</span>
+                            {% elif request_obj.status == 'approved' %}
+                            <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-xs font-medium">Approved</span>
+                            {% else %}
+                            <span class="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full text-xs font-medium">Rejected</span>
+                            {% endif %}
+                        </p>
+                        <p><span class="text-sm text-gray-500 dark:text-gray-400">Submitted:</span> <span class="text-gray-900 dark:text-white">{{ request_obj.created_at|date:"F j, Y" }}</span></p>
+                        {% if request_obj.reviewed_at %}
+                        <p><span class="text-sm text-gray-500 dark:text-gray-400">Reviewed:</span> <span class="text-gray-900 dark:text-white">{{ request_obj.reviewed_at|date:"F j, Y" }}</span></p>
+                        {% endif %}
+                        {% if request_obj.reviewed_by %}
+                        <p><span class="text-sm text-gray-500 dark:text-gray-400">Reviewed by:</span> <span class="text-gray-900 dark:text-white">{{ request_obj.reviewed_by.username }}</span></p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Biography -->
+            <div>
+                <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Professional Biography</h3>
+                <p class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900/50 p-4 rounded-lg">{{ request_obj.bio }}</p>
+            </div>
+
+            <!-- Expertise Areas -->
+            <div>
+                <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Areas of Expertise</h3>
+                <p class="text-gray-700 dark:text-gray-300">{{ request_obj.expertise_areas }}</p>
+            </div>
+
+            <!-- Proposed Courses -->
+            <div>
+                <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Proposed Courses</h3>
+                <p class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900/50 p-4 rounded-lg">{{ request_obj.proposed_courses }}</p>
+            </div>
+
+            <!-- Sample Video -->
+            {% if request_obj.sample_video_url %}
+            <div>
+                <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Sample Teaching Video</h3>
+                <a href="{{ request_obj.sample_video_url }}" target="_blank" class="text-primary-500 hover:text-primary-600">Watch Sample Video →</a>
+            </div>
+            {% endif %}
+
+            <!-- Profit Share Request -->
+            <div>
+                <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Requested Profit Share</h3>
+                <p class="text-2xl font-bold text-green-600">{{ request_obj.profit_share_request }}%</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Platform will receive {{ platform_share_percentage }}%</p>
+            </div>
+
+            <!-- Rejection Reason (if rejected) -->
+            {% if request_obj.status == 'rejected' and request_obj.rejection_reason %}
+            <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                <h3 class="font-semibold text-red-900 dark:text-red-300 mb-2">Rejection Reason</h3>
+                <p class="text-red-800 dark:text-red-400">{{ request_obj.rejection_reason }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Approval Actions (if pending) -->
+            {% if request_obj.status == 'pending' %}
+            <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+                <h3 class="font-semibold text-gray-900 dark:text-white mb-4">Review Decision</h3>
+
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+
+                    <div class="flex gap-4">
+                        <button type="submit" name="action" value="approve" class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl transition-colors">
+                            Approve Application
+                        </button>
+                        <button type="submit" name="action" value="reject" class="flex-1 px-6 py-3 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl transition-colors">
+                            Reject Application
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Rejection Reason (if rejecting)
+                        </label>
+                        <textarea name="rejection_reason" rows="3" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all" placeholder="Explain why this application is being rejected..."></textarea>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="p-6 border-t border-gray-200 dark:border-gray-700">
+            <a href="{% url 'instructor_request_list' %}" class="text-sm text-primary-500 hover:text-primary-600 transition-colors">
+                ← Back to Instructor Requests
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

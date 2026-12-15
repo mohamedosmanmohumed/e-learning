@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Lesson - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+
+{% block page_title %}Edit Lesson{% endblock %}
+{% block page_subtitle %}Update lesson information{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            {{ form.module }}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Title</label>
+                    {{ form.title }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">YouTube URL *</label>
+                    {{ form.youtube_url }}
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Order</label>
+                    {{ form.order }}
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
+                {{ form.description }}
+            </div>
+            <div class="flex gap-4">
+                <button type="submit" class="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition-colors">
+                    Update Lesson
+                </button>
+                <a href="{% url 'manage_lessons' lesson.module.id %}" class="px-6 py-3 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-colors">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Material - {{ parent.title }}{% endblock %}
+
+{% block page_title %}Add Material{% endblock %}
+{% block page_subtitle %}{{ parent.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Back Button -->
+    <a href="{{ back_url }}" class="inline-flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-6 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to Materials
+    </a>
+
+    <!-- Add Material Form -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+        <form method="post" enctype="multipart/form-data" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Title *</label>
+                {{ form.title }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
+                {{ form.description }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Upload File</label>
+                {{ form.file }}
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Or provide an external URL below</p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">External URL</label>
+                {{ form.file_url }}
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Or upload a file above</p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Material Type</label>
+                {{ form.material_type }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Order</label>
+                {{ form.order }}
+            </div>
+            <button type="submit" class="w-full px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition-colors">
+                Add Material
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

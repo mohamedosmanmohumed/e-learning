@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+
+{% block page_title %}My Profile{% endblock %}
+{% block page_subtitle %}View and manage your account information{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Profile Header -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden mb-8">
+        <div class="p-5 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-5">
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-left min-w-0">
+                    {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}" alt="{{ request.user.username }}" class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-full object-cover border-4 border-white dark:border-gray-700 shadow-lg">
+                    {% elif instructor and instructor.profile_image %}
+                    <img src="{{ instructor.profile_image.url }}" alt="{{ instructor.full_name }}" class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-full object-cover border-4 border-white dark:border-gray-700 shadow-lg">
+                    {% else %}
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white text-3xl font-bold">
+                        {{ request.user.username|slice:":1"|upper }}
+                    </div>
+                    {% endif %}
+                    <div class="min-w-0">
+                        <h2 class="font-display font-bold text-2xl text-gray-900 dark:text-white mb-2 break-words">{% if instructor %}{{ instructor.full_name }}{% else %}{{ request.user.username }}{% endif %}</h2>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4 break-all">{{ request.user.email }}</p>
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3">
+                        {% if profile.is_email_verified %}
+                            <span class="inline-flex items-center gap-2 px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-sm font-medium">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                                Email Verified
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center gap-2 px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-full text-sm font-medium">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                                </svg>
+                                Email Not Verified
+                            </span>
+                        {% endif %}
+                        {% if instructor and instructor.is_independent and instructor.is_approved %}
+                            <span class="inline-flex items-center gap-2 px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-full text-sm font-medium">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+                                </svg>
+                                Instructor
+                            </span>
+                        {% endif %}
+                        {% if request.user.is_active %}
+                            <span class="inline-flex items-center gap-2 px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center gap-2 px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full text-sm font-medium">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8 14.414l1.293 1.293a1 1 0 001.414-1.414L10.414 13H14a1 1 0 100-2h-3.586l1.293-1.293a1 1 0 00-1.414-1.414L8 8.586l-1.293-1.293z" clip-rule="evenodd"/>
+                                </svg>
+                                Inactive
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructor Profile Edit Form -->
+    {% if instructor and instructor.is_independent and instructor.is_approved %}
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 md:p-10 mb-8">
+        <h3 class="font-semibold text-lg text-gray-900 dark:text-white mb-4">Instructor Profile</h3>
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
+                    {{ instructor_form.full_name }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Title</label>
+                    {{ instructor_form.title }}
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Profile Image</label>
+                    {{ instructor_form.profile_image }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Signature</label>
+                    {{ instructor_form.signature }}
+                    {% if instructor.signature %}
+                    <div class="mt-2">
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">Current signature:</p>
+                        <img src="{{ instructor.signature.url }}" alt="Signature" class="h-16 object-contain">
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Biography</label>
+                {{ instructor_form.bio }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Expertise Areas</label>
+                {{ instructor_form.expertise_areas }}
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Separate areas with commas (e.g., Python, Django, Web Development)</p>
+            </div>
+            <button type="submit" class="px-6 py-3 bg-gradient-to-r from-primary-500 to-accent-500 hover:from-primary-600 hover:to-accent-600 text-white font-semibold rounded-xl transition-colors">
+                Update Instructor Profile
+            </button>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- User Profile Edit Form -->
+    {% if not instructor or not instructor.is_independent or not instructor.is_approved %}
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 md:p-10 mb-8">
+        <h3 class="font-semibold text-lg text-gray-900 dark:text-white mb-4">User Profile</h3>
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Profile Picture</label>
+                {{ form.profile_picture }}
+                {% if form.profile_picture.errors %}
+                    <p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ form.profile_picture.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
+                {{ form.full_name }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <p class="text-sm text-red-600 dark:text-red-400 mt-1">{{ form.email.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Phone Number</label>
+                {{ form.phone_number }}
+            </div>
+            <button type="submit" class="px-6 py-3 bg-gradient-to-r from-primary-500 to-accent-500 hover:from-primary-600 hover:to-accent-600 text-white font-semibold rounded-xl transition-colors">
+                Update Profile
+            </button>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- Profile Information -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+            <h3 class="font-semibold text-lg text-gray-900 dark:text-white mb-4">Personal Information</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-sm text-gray-500 dark:text-gray-400">Username</label>
+                    <p class="text-gray-900 dark:text-white font-medium">{{ request.user.username }}</p>
+                </div>
+                <div>
+                    <label class="text-sm text-gray-500 dark:text-gray-400">Email</label>
+                    <p class="text-gray-900 dark:text-white font-medium break-all">{{ request.user.email }}</p>
+                </div>
+                {% if profile.phone_number %}
+                <div>
+                    <label class="text-sm text-gray-500 dark:text-gray-400">Phone Number</label>
+                    <p class="text-gray-900 dark:text-white font-medium">{{ profile.phone_number }}</p>
+                </div>
+                {% endif %}
+                <div>
+                    <label class="text-sm text-gray-500 dark:text-gray-400">Member Since</label>
+                    <p class="text-gray-900 dark:text-white font-medium">{{ request.user.date_joined|date:"F d, Y" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+            <h3 class="font-semibold text-lg text-gray-900 dark:text-white mb-4">Account Status</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-sm text-gray-500 dark:text-gray-400">Email Verification</label>
+                    <p class="{% if profile.is_email_verified %}text-green-600 dark:text-green-400{% else %}text-yellow-600 dark:text-yellow-400{% endif %} font-medium">
+                        {% if profile.is_email_verified %}Verified{% else %}Not Verified{% endif %}
+                    </p>
+                </div>
+                <div>
+                    <label class="text-sm text-gray-500 dark:text-gray-400">Account Status</label>
+                    <p class="{% if request.user.is_active %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %} font-medium">
+                        {% if request.user.is_active %}Active{% else %}Inactive{% endif %}
+                    </p>
+                </div>
+                <div>
+                    <label class="text-sm text-gray-500 dark:text-gray-400">Last Login</label>
+                    <p class="text-gray-900 dark:text-white font-medium">
+                        {% if request.user.last_login %}{{ request.user.last_login|date:"F d, Y H:i" }}{% else %}Never{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Enrollments -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="font-semibold text-lg text-gray-900 dark:text-white">Course Enrollments</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Your purchase requests and enrollments</p>
+        </div>
+        <!-- Mobile: cards -->
+        <div class="sm:hidden divide-y divide-gray-200 dark:divide-gray-700">
+            {% for enrollment in enrollments %}
+            <a href="{% url 'course_detail' enrollment.course.id %}" class="block p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="font-medium text-gray-900 dark:text-white break-words">{{ enrollment.course.title }}</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">${{ enrollment.course.price }} &middot; {{ enrollment.created_at|date:"M d, Y" }}</div>
+                    </div>
+                    <span class="flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium {% if enrollment.status == 'pending' %}bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400{% elif enrollment.status == 'approved' %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400{% else %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400{% endif %}">
+                        {{ enrollment.get_status_display }}
+                    </span>
+                </div>
+                <div class="text-primary-500 font-medium text-sm mt-2">View Course →</div>
+            </a>
+            {% empty %}
+            <div class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                <p class="text-lg font-medium">No enrollments yet</p>
+                <p class="text-sm">Start learning by enrolling in a course.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Tablet/desktop: table -->
+        <div class="hidden sm:block overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Course</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for enrollment in enrollments %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="font-medium text-gray-900 dark:text-white">{{ enrollment.course.title }}</div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400">${{ enrollment.course.price }}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if enrollment.status == 'pending' %}
+                                <span class="px-3 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-full text-sm font-medium">
+                                    Pending
+                                </span>
+                            {% elif enrollment.status == 'approved' %}
+                                <span class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-sm font-medium">
+                                    Approved
+                                </span>
+                            {% else %}
+                                <span class="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full text-sm font-medium">
+                                    Rejected
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                            {{ enrollment.created_at|date:"M d, Y" }}
+                        </td>
+                        <td class="px-6 py-4">
+                            <a href="{% url 'course_detail' enrollment.course.id %}" class="text-primary-500 hover:text-primary-600 font-medium text-sm">
+                                View Course
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                            <svg class="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <p class="text-lg font-medium">No enrollments yet</p>
+                            <p class="text-sm">Start learning by enrolling in a course.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

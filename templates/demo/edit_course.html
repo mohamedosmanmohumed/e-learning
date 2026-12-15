@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Course - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+
+{% block page_title %}Edit Course{% endblock %}
+{% block page_subtitle %}Update course information{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+        <form method="post" enctype="multipart/form-data" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Title</label>
+                {{ form.title }}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Price *</label>
+                    {{ form.price }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Original Price (optional)</label>
+                    {{ form.original_price }}
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">If set, shows discount percentage to customers</p>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
+                {{ form.description }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Instructor</label>
+                {{ form.instructor }}
+                {% if form.instructor.errors %}<p class="text-sm text-red-500 mt-1">{{ form.instructor.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category</label>
+                {{ form.category }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Thumbnail</label>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Upload an image</p>
+                        {{ form.thumbnail }}
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Or paste an image URL</p>
+                        {{ form.thumbnail_url }}
+                        {% if form.thumbnail_url.errors %}<p class="text-sm text-red-500 mt-1">{{ form.thumbnail_url.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+                {% if course.thumbnail_src %}
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">Current ({% if course.thumbnail %}uploaded{% else %}URL{% endif %}): <img src="{{ course.thumbnail_src }}" alt="" class="h-16 rounded mt-1"></p>
+                {% endif %}
+            </div>
+            <div class="flex items-center gap-2">
+                {{ form.is_free }}
+                <label for="{{ form.is_free.id_for_label }}" class="text-sm text-gray-700 dark:text-gray-300">Free Course (no enrollment required)</label>
+            </div>
+            <div class="flex items-center gap-2">
+                {{ form.is_published }}
+                <label for="{{ form.is_published.id_for_label }}" class="text-sm text-gray-700 dark:text-gray-300">Published</label>
+            </div>
+            <div class="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4">
+                <div class="flex items-center gap-2 mb-4">
+                    {{ form.is_collaborated }}
+                    <label for="{{ form.is_collaborated.id_for_label }}" class="text-sm font-medium text-gray-700 dark:text-gray-300">Joint/Co-Branded Certificate</label>
+                </div>
+                <div id="collaboration-section" class="hidden">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Collaborating Institutions</label>
+                    {{ form.collaborating_institutions }}
+                    {% if form.collaborating_institutions.errors %}<p class="text-sm text-red-500 mt-1">{{ form.collaborating_institutions.errors.0 }}</p>{% endif %}
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Select institutions that will appear on the certificate (instructor signature will be hidden)</p>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <button type="submit" class="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition-colors">
+                    Update Course
+                </button>
+                <a href="{% url 'manage_courses' %}" class="px-6 py-3 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-colors">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const isCollaboratedCheckbox = document.getElementById('{{ form.is_collaborated.id_for_label }}');
+    const collaborationSection = document.getElementById('collaboration-section');
+
+    function toggleCollaborationSection() {
+        if (isCollaboratedCheckbox.checked) {
+            collaborationSection.classList.remove('hidden');
+        } else {
+            collaborationSection.classList.add('hidden');
+        }
+    }
+
+    if (isCollaboratedCheckbox) {
+        isCollaboratedCheckbox.addEventListener('change', toggleCollaborationSection);
+        toggleCollaborationSection();
+    }
+});
+</script>
+{% endblock %}

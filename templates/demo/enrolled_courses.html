@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load demo_tags %}
+
+{% block title %}My Enrolled Courses - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+{% block page_title %}My Enrolled Courses{% endblock %}
+{% block page_subtitle %}Track your progress across all your courses{% endblock %}
+
+{% block content %}
+{% if enrolled_courses %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for item in enrolled_courses %}
+    <div class="group bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-gray-100 dark:border-gray-700">
+        <a href="{% if item.resume_lesson %}{% url 'lesson_view' item.resume_lesson.id %}{% else %}{% url 'course_detail' item.course.id %}{% endif %}" class="block">
+            <div class="relative aspect-video bg-gradient-to-br from-primary-600 to-accent-600 overflow-hidden">
+                {% if item.course.thumbnail_src %}
+                <img src="{{ item.course.thumbnail_src }}" alt="{{ item.course.title }}" class="absolute inset-0 w-full h-full object-cover">
+                {% endif %}
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-xs font-medium">
+                        {{ item.module_count }} module{{ item.module_count|pluralize }} &middot; {{ item.total_lessons }} lesson{{ item.total_lessons|pluralize }}
+                    </span>
+                    {% if item.is_completed %}
+                    <span class="px-3 py-1 bg-green-500 rounded-full text-white text-xs font-medium">Completed</span>
+                    {% elif not item.is_started %}
+                    <span class="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-xs font-medium">Not started</span>
+                    {% endif %}
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/30">
+                    <div class="h-full {% if item.is_completed %}bg-green-400{% else %}bg-white{% endif %} rounded-full transition-all duration-500 w-[{{ item.percent }}%]"></div>
+                </div>
+            </div>
+        </a>
+        <div class="p-6">
+            <h3 class="font-display font-bold text-lg text-gray-900 dark:text-white mb-2 group-hover:text-primary-500 transition-colors">{{ item.course.title }}</h3>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">{{ item.course.description|truncatewords:12 }}</p>
+            <div class="mb-4">
+                <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+                    <span>{{ item.completed_lessons }} / {{ item.total_lessons }} lessons</span>
+                    <span class="font-semibold text-gray-700 dark:text-gray-300">{{ item.percent }}%</span>
+                </div>
+                <div class="h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                    <div class="h-full {% if item.is_completed %}bg-green-500{% else %}bg-primary-500{% endif %} rounded-full w-[{{ item.percent }}%]"></div>
+                </div>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-500 dark:text-gray-400 truncate mr-2">
+                    {% if item.last_viewed_at %}Last studied {{ item.last_viewed_at|timesince }} ago{% else %}Enrolled {{ item.enrollment.created_at|date:"M j, Y" }}{% endif %}
+                </span>
+                <div class="flex items-center gap-2">
+                    {% if item.is_completed and item.evaluation %}
+                        <a href="{% url 'certificate' course_id=item.course.id evaluation_id=item.evaluation.id %}" class="text-green-600 dark:text-green-400 font-medium text-xs flex items-center gap-1 hover:underline" onclick="event.stopPropagation()">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                            </svg>
+                            Certificate
+                        </a>
+                    {% endif %}
+                    <span class="text-primary-500 font-medium flex-shrink-0">
+                        {% if item.is_completed %}Review →{% elif item.is_started %}Resume →{% else %}Start →{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-12 text-center">
+    <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+        <svg class="w-10 h-10 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+    </div>
+    <h3 class="text-xl font-display font-bold text-gray-900 dark:text-white mb-2">No Enrolled Courses Yet</h3>
+    <p class="text-gray-500 dark:text-gray-400 mb-6">You haven't enrolled in any courses. Start your learning journey today!</p>
+    <a href="{% url 'course_list' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-500 to-accent-500 hover:opacity-90 text-white rounded-xl font-semibold transition-opacity">
+        Browse Courses
+    </a>
+</div>
+{% endif %}
+{% endblock %}

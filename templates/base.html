@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modern {{ site_config.site_name|default:"E-Learning Platform" }} - 2026 Edition">
+    <title>{% block title %}{{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}</title>
+    
+    <!-- Favicon -->
+    {% if site_config and site_config.site_logo %}
+    <link rel="icon" type="image/x-icon" href="{{ site_config.site_logo.url }}">
+    <link rel="apple-touch-icon" href="{{ site_config.site_logo.url }}">
+    {% else %}
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+    {% endif %}
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#EEF2FF',
+                            100: '#E0E7FF',
+                            200: '#C7D2FE',
+                            300: '#A5B4FC',
+                            400: '#818CF8',
+                            500: '#6366F1',
+                            600: '#4F46E5',
+                            700: '#4338CA',
+                            800: '#3730A3',
+                            900: '#312E81',
+                        },
+                        accent: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            200: '#BAE6FD',
+                            300: '#7DD3FC',
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                            700: '#0369A1',
+                            800: '#075985',
+                            900: '#0C4A6E',
+                        },
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'scale-in': 'scaleIn 0.3s ease-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                    },
+                    backdropBlur: {
+                        xs: '2px',
+                    },
+                },
+            },
+        }
+    </script>
+    
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6366F1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4F46E5;
+        }
+        
+        /* Glassmorphism utilities */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark .glass {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #6366F1 0%, #0EA5E9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Animated gradient border */
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(135deg, #6366F1, #0EA5E9, #6366F1);
+            background-size: 200% 200%;
+            animation: gradientMove 3s ease infinite;
+        }
+        
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Smooth transitions */
+        * {
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-enter {
+            animation: slideUp 0.3s ease-out;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen" data-auto-logout="{{ auto_logout_seconds|default:0 }}" data-ping-url="{% url 'session_ping' %}">
+    <div id="app-toasts" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] w-full max-w-md px-4 space-y-3 pointer-events-none"></div>
+    {% block navigation %}
+    <!-- Mobile Header (only show if not on landing page) -->
+    {% if request.resolver_match.url_name != 'landing_page' %}
+    <header class="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-800">
+        <div class="flex items-center justify-between px-4 py-3">
+            <button id="mobile-menu-button" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <span class="font-display font-bold text-xl gradient-text">{{ site_config.site_name|default:"E-Learning" }}</span>
+            <span class="w-10" aria-hidden="true"></span>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-drawer" class="lg:hidden fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" id="mobile-drawer-overlay"></div>
+        <div class="absolute left-0 top-0 bottom-0 w-72 bg-white dark:bg-gray-900 shadow-2xl transform -translate-x-full transition-transform duration-300 flex flex-col" id="mobile-drawer-content">
+            <div class="p-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+                <span class="font-display font-bold text-xl gradient-text">{{ site_config.site_name|default:"E-Learning" }}</span>
+                <button id="mobile-drawer-close" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                {% load demo_tags %}
+                <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'dashboard' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    </svg>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="{% url 'course_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' or request.resolver_match.url_name == 'lesson_view' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                    <span class="font-medium">Courses</span>
+                </a>
+                <a href="{% url 'enrolled_courses' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'enrolled_courses' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    </svg>
+                    <span class="font-medium">Enrolled Courses</span>
+                </a>
+                <a href="{% url 'quiz_history' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'quiz_history' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="font-medium">Quiz History</span>
+                </a>
+                {% if user.course_evaluations.count > 0 %}
+                <a href="{% url 'certificates' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'certificates' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                    </svg>
+                    <span class="font-medium">Certificates</span>
+                </a>
+                {% endif %}
+                <a href="{% url 'account_settings' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'account_settings' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span class="font-medium">Settings</span>
+                </a>
+                <a href="{% url 'profile' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'profile' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                    <span class="font-medium">Profile</span>
+                </a>
+                {% if user.instructor_profile and user.instructor_profile.is_independent and user.instructor_profile.is_approved %}
+                <a href="{% url 'instructor_earnings' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'instructor_earnings' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 3-2s1.343-2 3-2m0 8c1.657 0 3-.895 3-2s-1.343-2-3-2-3-.895-3-3 2s1.343 2 3 2m0-8c1.11 0 2.08.402 2.08 1 2 1 .343 2 3 2v8m0-8C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                    <span class="font-medium">Earnings</span>
+                </a>
+                <a href="{% url 'instructor_courses' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'instructor_courses' or request.resolver_match.url_name == 'instructor_course_create' or request.resolver_match.url_name == 'instructor_course_edit' or request.resolver_match.url_name == 'instructor_modules' or request.resolver_match.url_name == 'instructor_lessons' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                    <span class="font-medium">My Courses</span>
+                </a>
+                {% endif %}
+                {% if user|can_manage_courses %}
+                <a href="{% url 'manage_courses' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'manage_courses' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                    <span class="font-medium">Manage Courses</span>
+                </a>
+                {% endif %}
+                {% if user.is_superuser %}
+                <a href="{% url 'analytics' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'analytics' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span class="font-medium">Analytics</span>
+                </a>
+                <a href="{% url 'income_statement' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'income_statement' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="font-medium">Income Statement</span>
+                </a>
+                {% endif %}
+                {% if user|can_review_payments %}
+                <a href="{% url 'manage_enrollments' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'manage_enrollments' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    <span class="flex-1 font-medium">Payment Requests</span>
+                    {% if pending_requests_count %}<span class="min-w-[1.5rem] px-2 py-0.5 rounded-full bg-yellow-500 text-white text-xs font-bold text-center">{{ pending_requests_count }}</span>{% endif %}
+                </a>
+                <a href="{% url 'account_search' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'account_search' or request.resolver_match.url_name == 'account_detail' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                    <span class="font-medium">Account Recovery</span>
+                </a>
+                <a href="{% url 'expense_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'expense_list' or request.resolver_match.url_name == 'expense_edit' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <span class="font-medium">Daily Expenses</span>
+                </a>
+                {% endif %}
+                {% if user|is_developer %}
+                <a href="{% url 'developer_panel' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'developer_panel' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                    <span class="font-medium">Developer Panel</span>
+                </a>
+                {% endif %}
+                <form action="{% url 'logout' %}" method="post" class="mt-2">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400 group">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                        <span class="font-medium">Logout</span>
+                    </button>
+                </form>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Desktop Sidebar (only show if authenticated and not on landing page) -->
+    {% if user.is_authenticated and request.resolver_match.url_name != 'landing_page' %}
+    <aside class="hidden lg:flex fixed left-0 top-0 bottom-0 w-72 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex-col z-40">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-800">
+            <span class="font-display font-bold text-2xl gradient-text">{{ site_config.site_name|default:"E-Learning" }}</span>
+        </div>
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+            <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'dashboard' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'dashboard' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'dashboard' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Dashboard</span>
+            </a>
+            <a href="{% url 'course_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' or request.resolver_match.url_name == 'lesson_view' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' or request.resolver_match.url_name == 'lesson_view' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' or request.resolver_match.url_name == 'lesson_view' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Courses</span>
+            </a>
+            <a href="{% url 'enrolled_courses' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'enrolled_courses' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'enrolled_courses' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'enrolled_courses' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Enrolled Courses</span>
+            </a>
+            <a href="{% url 'quiz_history' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'quiz_history' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'quiz_history' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'quiz_history' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Quiz History</span>
+            </a>
+            {% load demo_tags %}
+            {% if user.course_evaluations.count > 0 %}
+            <a href="{% url 'certificates' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'certificates' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'certificates' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'certificates' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Certificates</span>
+            </a>
+            {% endif %}
+            <a href="{% url 'account_settings' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'account_settings' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'account_settings' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'account_settings' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Settings</span>
+            </a>
+            <a href="{% url 'profile' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'profile' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'profile' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'profile' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Profile</span>
+            </a>
+            {% if user.instructor_profile and user.instructor_profile.is_independent and user.instructor_profile.is_approved %}
+            <a href="{% url 'instructor_earnings' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'instructor_earnings' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'instructor_earnings' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 3-2s1.343-2 3-2m0 8c1.657 0 3-.895 3-2s-1.343-2-3-2-3-.895-3-3 2s1.343 2 3 2m0-8c1.11 0 2.08.402 2.08 1 2 1 .343 2 3 2v8m0-8C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'instructor_earnings' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Earnings</span>
+            </a>
+            <a href="{% url 'instructor_courses' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'instructor_courses' or request.resolver_match.url_name == 'instructor_course_create' or request.resolver_match.url_name == 'instructor_course_edit' or request.resolver_match.url_name == 'instructor_modules' or request.resolver_match.url_name == 'instructor_lessons' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'instructor_courses' or request.resolver_match.url_name == 'instructor_course_create' or request.resolver_match.url_name == 'instructor_course_edit' or request.resolver_match.url_name == 'instructor_modules' or request.resolver_match.url_name == 'instructor_lessons' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'instructor_courses' or request.resolver_match.url_name == 'instructor_course_create' or request.resolver_match.url_name == 'instructor_course_edit' or request.resolver_match.url_name == 'instructor_modules' or request.resolver_match.url_name == 'instructor_lessons' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">My Courses</span>
+            </a>
+            {% endif %}
+            {% if user|can_manage_courses %}
+            <a href="{% url 'manage_courses' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'manage_courses' or request.resolver_match.url_name == 'edit_course' or request.resolver_match.url_name == 'manage_modules' or request.resolver_match.url_name == 'edit_module' or request.resolver_match.url_name == 'manage_lessons' or request.resolver_match.url_name == 'edit_lesson' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'manage_courses' or request.resolver_match.url_name == 'edit_course' or request.resolver_match.url_name == 'manage_modules' or request.resolver_match.url_name == 'edit_module' or request.resolver_match.url_name == 'manage_lessons' or request.resolver_match.url_name == 'edit_lesson' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'manage_courses' or request.resolver_match.url_name == 'edit_course' or request.resolver_match.url_name == 'manage_modules' or request.resolver_match.url_name == 'edit_module' or request.resolver_match.url_name == 'manage_lessons' or request.resolver_match.url_name == 'edit_lesson' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Manage Courses</span>
+            </a>
+            {% endif %}
+            {% if user.is_superuser %}
+            <a href="{% url 'analytics' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'analytics' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'analytics' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'analytics' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Analytics</span>
+            </a>
+            <a href="{% url 'income_statement' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'income_statement' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'income_statement' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'income_statement' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Income Statement</span>
+            </a>
+            {% endif %}
+            {% if user|can_review_payments %}
+            <a href="{% url 'manage_enrollments' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'manage_enrollments' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'manage_enrollments' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                </svg>
+                <span class="flex-1 font-medium {% if request.resolver_match.url_name == 'manage_enrollments' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Payment Requests</span>
+                {% if pending_requests_count %}<span class="min-w-[1.5rem] px-2 py-0.5 rounded-full bg-yellow-500 text-white text-xs font-bold text-center">{{ pending_requests_count }}</span>{% endif %}
+            </a>
+            <a href="{% url 'account_search' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'account_search' or request.resolver_match.url_name == 'account_detail' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'account_search' or request.resolver_match.url_name == 'account_detail' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'account_search' or request.resolver_match.url_name == 'account_detail' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Account Recovery</span>
+            </a>
+            <a href="{% url 'expense_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'expense_list' or request.resolver_match.url_name == 'expense_edit' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'expense_list' or request.resolver_match.url_name == 'expense_edit' %}text-white{% else %}text-gray-500 group-hover:text-primary-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <span class="font-medium {% if request.resolver_match.url_name == 'expense_list' or request.resolver_match.url_name == 'expense_edit' %}text-white{% else %}text-gray-700 dark:text-gray-300{% endif %}">Daily Expenses</span>
+            </a>
+            {% endif %}
+            {% if user|is_developer %}
+            <a href="{% url 'developer_panel' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group {% if request.resolver_match.url_name == 'developer_panel' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg shadow-primary-500/25{% else %}hover:bg-gray-100 dark:hover:bg-gray-800{% endif %}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span class="font-medium">Developer Panel</span>
+            </a>
+            {% endif %}
+        </nav>
+        <div class="p-4 border-t border-gray-200 dark:border-gray-800 space-y-4">
+            <div class="glass rounded-xl p-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white font-bold">
+                        {% if user.profile.full_name %}{{ user.profile.full_name|first|upper }}{% else %}{{ user.username|first|upper }}{% endif %}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-medium text-sm truncate">{% if user.profile.full_name %}{{ user.profile.full_name }}{% else %}{{ user.username }}{% endif %}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ user.email }}</p>
+                        {% with role=user|user_role %}{% if role and role != 'Student' %}<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300">{{ role }}</span>{% endif %}{% endwith %}
+                    </div>
+                </div>
+            </div>
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400 group">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                    <span class="font-medium">Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+    {% elif request.resolver_match.url_name != 'landing_page' %}
+    <!-- Auth Navigation (when not logged in and not on landing page) -->
+    <aside class="hidden lg:flex fixed left-0 top-0 bottom-0 w-72 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex-col z-40">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-800">
+            <span class="font-display font-bold text-2xl gradient-text">{{ site_config.site_name|default:"E-Learning" }}</span>
+        </div>
+        <nav class="flex-1 p-4 space-y-2">
+            <a href="{% url 'login' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-gray-100 dark:hover:bg-gray-800">
+                <svg class="w-5 h-5 text-gray-500 group-hover:text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14"/>
+                </svg>
+                <span class="font-medium text-gray-700 dark:text-gray-300">Login</span>
+            </a>
+            <a href="{% url 'signup' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group hover:bg-gray-100 dark:hover:bg-gray-800">
+                <svg class="w-5 h-5 text-gray-500 group-hover:text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                </svg>
+                <span class="font-medium text-gray-700 dark:text-gray-300">Sign Up</span>
+            </a>
+        </nav>
+    </aside>
+    {% endif %}
+    {% endblock %}
+
+    <!-- Main Content -->
+    <main class="{% block main_class %}{% if request.resolver_match.url_name == 'landing_page' %}min-h-screen{% else %}lg:ml-72 pt-16 lg:pt-0 min-h-screen{% endif %}{% endblock %}">
+        {% if request.resolver_match.url_name != 'landing_page' %}
+        <!-- Desktop Header -->
+        <header class="hidden lg:flex items-center justify-between px-8 py-4 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-800 sticky top-0 z-30">
+            <div>
+                <h1 class="text-2xl font-display font-bold gradient-text">{% block page_title %}Dashboard{% endblock %}</h1>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{% block page_subtitle %}Welcome back to your learning journey{% endblock %}</p>
+            </div>
+            {% if user.is_authenticated %}
+            <div class="flex items-center gap-4">
+                <a href="{% url 'profile' %}" title="My profile ({{ user.username }})" aria-label="My profile" class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white font-bold hover:shadow-lg hover:shadow-primary-500/25 transition-all duration-200">
+                    {% if user.profile.full_name %}{{ user.profile.full_name|first|upper }}{% else %}{{ user.username|first|upper }}{% endif %}
+                </a>
+            </div>
+            {% endif %}
+        </header>
+        {% endif %}
+
+        <!-- Page Content -->
+        <div class="{% if request.resolver_match.url_name == 'landing_page' %}{% else %}p-4 lg:p-8{% endif %}">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Theme Script -->
+    <script>
+        // Theme management (the "Dark mode" switches live in the sidebar and the mobile menu)
+        const themeToggles = document.querySelectorAll('.theme-toggle');
+        
+        function syncThemeSwitches() {
+            const isDark = document.documentElement.classList.contains('dark');
+            themeToggles.forEach(btn => btn.setAttribute('aria-checked', isDark ? 'true' : 'false'));
+        }
+        
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            syncThemeSwitches();
+        }
+        
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            syncThemeSwitches();
+        }
+        
+        themeToggles.forEach(btn => btn.addEventListener('click', toggleTheme));
+        
+        initTheme();
+        
+        // Auto-Logout: tell the server the user is active (at most every 5 minutes) and
+        // reload after the inactivity limit so the server can end the session
+        (function () {
+            const timeoutMs = parseInt(document.body.dataset.autoLogout || '0', 10) * 1000;
+            if (!timeoutMs) return;
+            const pingUrl = document.body.dataset.pingUrl;
+            const pingEveryMs = 5 * 60 * 1000;
+            let lastActivity = Date.now();
+            let lastPing = Date.now();
+            const csrf = (document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/) || [])[1] || '';
+            function onActivity() {
+                lastActivity = Date.now();
+                if (lastActivity - lastPing > pingEveryMs) {
+                    lastPing = lastActivity;
+                    fetch(pingUrl, { method: 'POST', headers: { 'X-CSRFToken': decodeURIComponent(csrf) }, credentials: 'same-origin' }).catch(() => {});
+                }
+            }
+            ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(evt =>
+                window.addEventListener(evt, onActivity, { passive: true }));
+            setInterval(function () {
+                if (Date.now() - lastActivity >= timeoutMs) window.location.reload();
+            }, 30 * 1000);
+        })();
+        
+        // Mobile menu
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileDrawer = document.getElementById('mobile-drawer');
+        const mobileDrawerContent = document.getElementById('mobile-drawer-content');
+        const mobileDrawerOverlay = document.getElementById('mobile-drawer-overlay');
+        const mobileDrawerClose = document.getElementById('mobile-drawer-close');
+        
+        function openMobileDrawer() {
+            mobileDrawer.classList.remove('hidden');
+            setTimeout(() => {
+                mobileDrawerContent.classList.remove('-translate-x-full');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeMobileDrawer() {
+            mobileDrawerContent.classList.add('-translate-x-full');
+            setTimeout(() => {
+                mobileDrawer.classList.add('hidden');
+            }, 300);
+            document.body.style.overflow = '';
+        }
+        
+        if (mobileMenuButton) mobileMenuButton.addEventListener('click', openMobileDrawer);
+        if (mobileDrawerClose) mobileDrawerClose.addEventListener('click', closeMobileDrawer);
+        if (mobileDrawerOverlay) mobileDrawerOverlay.addEventListener('click', closeMobileDrawer);
+
+        function showToast(message, type) {
+            const isError = type === 'error';
+            const toast = document.createElement('div');
+            toast.className = isError
+                ? 'message-enter pointer-events-auto glass rounded-xl p-4 shadow-lg border bg-red-500/10 border-red-200 text-red-800 dark:bg-red-500/20 dark:border-red-800 dark:text-red-200'
+                : 'message-enter pointer-events-auto glass rounded-xl p-4 shadow-lg border bg-green-500/10 border-green-200 text-green-800 dark:bg-green-500/20 dark:border-green-800 dark:text-green-200';
+            toast.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-lg">${isError ? 'error' : 'check_circle'}</span>
+                    <p class="text-sm font-medium"></p>
+                </div>
+            `;
+            toast.querySelector('p').textContent = message;
+
+            const container = document.getElementById('app-toasts');
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideUp 0.3s ease-out reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function showError(message) {
+            showToast(message, 'error');
+        }
+        window.showError = showError;
+        window.showToast = showToast;
+
+        // Server messages and form errors are rendered into #server-notices (below) and shown as toasts
+        document.addEventListener('DOMContentLoaded', function() {
+            const notices = document.getElementById('server-notices');
+            if (!notices) return;
+            notices.content.querySelectorAll('[data-notice]').forEach(function(el) {
+                if (el.dataset.notice === 'error') showError(el.textContent);
+                else showToast(el.textContent, 'success');
+            });
+        });
+    </script>
+    <template id="server-notices">{% for message in messages %}<span data-notice="{% if 'error' in message.tags %}error{% else %}success{% endif %}">{{ message }}</span>{% endfor %}{% if form %}{% for field in form %}{% for error in field.errors %}<span data-notice="error">{{ error }}</span>{% endfor %}{% endfor %}{% for error in form.non_field_errors %}<span data-notice="error">{{ error }}</span>{% endfor %}{% endif %}</template>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

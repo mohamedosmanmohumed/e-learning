@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Daily Expenses - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+{% block page_title %}Daily Expenses{% endblock %}
+{% block page_subtitle %}Record what the business spends{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+    <!-- Totals -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+            <p class="text-sm text-gray-500 dark:text-gray-400">Today{% if not is_admin %} (your entries){% endif %}</p>
+            <p class="text-2xl sm:text-3xl font-display font-bold text-gray-900 dark:text-white mt-1">${{ today_total|floatformat:2 }}</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+            <p class="text-sm text-gray-500 dark:text-gray-400">This month{% if not is_admin %} (your entries){% endif %}</p>
+            <p class="text-2xl sm:text-3xl font-display font-bold text-gray-900 dark:text-white mt-1">${{ month_total|floatformat:2 }}</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+            <p class="text-sm text-gray-500 dark:text-gray-400">Selected period</p>
+            <p class="text-2xl sm:text-3xl font-display font-bold text-primary-600 dark:text-primary-400 mt-1">${{ range_total|floatformat:2 }}</p>
+            <p class="text-xs text-gray-400 mt-1">{{ start|date:"M d" }} – {{ end|date:"M d, Y" }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Add expense -->
+        <form method="post" class="bg-white dark:bg-gray-800 rounded-2xl p-5 sm:p-6 border border-gray-100 dark:border-gray-700 shadow-sm space-y-4 h-fit"
+              onsubmit="if(this.dataset.sent){return false;}this.dataset.sent='1';var b=this.querySelector('[type=submit]');if(b){b.disabled=true;b.classList.add('opacity-60');}">
+            {% csrf_token %}
+            <div>
+                <h3 class="font-display font-bold text-lg text-gray-900 dark:text-white">Add expense</h3>
+                {% if not is_admin %}
+                <p class="text-xs text-yellow-700 dark:text-yellow-400 mt-1">Check carefully before saving: saved expenses can only be changed by an admin.</p>
+                {% endif %}
+            </div>
+            {% for field in form %}
+            <div>
+                <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="w-full px-6 py-3 rounded-xl bg-gradient-to-r from-primary-500 to-accent-500 text-white font-semibold hover:shadow-lg hover:shadow-primary-500/25 transition-all">Save expense</button>
+        </form>
+
+        <!-- List -->
+        <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
+            <form method="get" class="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-700 grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.5fr_auto] gap-2 items-end">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">From</label>
+                    <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">To</label>
+                    <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white text-sm">
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">Search</label>
+                    <input type="search" name="q" value="{{ query }}" placeholder="Expense name" class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white text-sm">
+                </div>
+                <button type="submit" class="col-span-2 sm:col-span-1 px-4 py-2 rounded-lg bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium">Filter</button>
+            </form>
+
+            <div class="divide-y divide-gray-100 dark:divide-gray-700">
+                {% for e in expenses %}
+                <div class="p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                    <div class="flex-1 min-w-0">
+                        <p class="font-medium text-gray-900 dark:text-white break-words">{{ e.name }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                            {{ e.date|date:"D, M d, Y" }} &middot; added by {{ e.created_by.username|default:"(deleted user)" }}
+                            {% if e.updated_by %} &middot; <span class="text-yellow-600 dark:text-yellow-400">edited by {{ e.updated_by.username }} {{ e.updated_at|date:"M d H:i" }}</span>{% endif %}
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-3 flex-shrink-0">
+                        <span class="text-lg font-semibold text-gray-900 dark:text-white">${{ e.amount }}</span>
+                        {% if is_admin %}
+                        <a href="{% url 'expense_edit' e.id %}" class="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium">Edit</a>
+                        {% else %}
+                        <span class="text-xs text-gray-400" title="Only admins can change saved expenses">🔒 Saved</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">No expenses in this period.</p>
+                {% endfor %}
+            </div>
+            {% if expenses %}
+            <div class="p-4 sm:p-5 border-t border-gray-100 dark:border-gray-700 flex justify-between font-semibold text-gray-900 dark:text-white">
+                <span>Total ({{ expenses|length }} expense{{ expenses|length|pluralize }})</span>
+                <span>${{ range_total|floatformat:2 }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}My Courses - Instructor{% endblock %}
+{% block page_title %}My Courses{% endblock %}
+{% block page_subtitle %}Manage your courses{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-2xl font-display font-bold text-gray-900 dark:text-white">My Courses</h2>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Create and manage your courses</p>
+        </div>
+        <a href="{% url 'instructor_course_create' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-500 to-accent-500 hover:from-primary-600 hover:to-accent-600 text-white font-semibold rounded-xl transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Create New Course
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for course in courses %}
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden">
+            {% if course.thumbnail %}
+            <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-48 object-cover">
+            {% elif course.thumbnail_url %}
+            <img src="{{ course.thumbnail_url }}" alt="{{ course.title }}" class="w-full h-48 object-cover">
+            {% else %}
+            <div class="w-full h-48 bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center">
+                <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+            </div>
+            {% endif %}
+
+            <div class="p-6">
+                <h3 class="font-semibold text-gray-900 dark:text-white mb-2">{{ course.title }}</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-4 line-clamp-2">{{ course.description|truncatewords:15 }}</p>
+
+                <div class="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    <span>{{ course.module_count }} modules</span>
+                    <span>{{ course.lesson_count }} lessons</span>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <span class="text-lg font-bold text-green-600">${{ course.price }}</span>
+                    <span class="px-2 py-1 rounded-full text-xs font-medium {% if course.is_published %}bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400{% else %}bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400{% endif %}">
+                        {% if course.is_published %}Published{% else %}Draft{% endif %}
+                    </span>
+                </div>
+
+                <div class="mt-4 flex gap-2">
+                    <a href="{% url 'instructor_modules' course.id %}" class="flex-1 text-center px-3 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg text-sm transition-colors">
+                        Manage
+                    </a>
+                    <a href="{% url 'instructor_course_edit' course.id %}" class="flex-1 text-center px-3 py-2 bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-400 rounded-lg text-sm transition-colors">
+                        Edit
+                    </a>
+                    <a href="{% url 'instructor_course_delete' course.id %}" class="px-3 py-2 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-700 dark:text-red-400 rounded-lg text-sm transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 011-1h2a1 1 0 011 1v3M4 7h16"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-12">
+            <p class="text-gray-500 dark:text-gray-400">You haven't created any courses yet.</p>
+            <a href="{% url 'instructor_course_create' %}" class="inline-block mt-4 px-6 py-3 bg-gradient-to-r from-primary-500 to-accent-500 text-white font-semibold rounded-xl transition-colors">
+                Create Your First Course
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="mt-6">
+        <a href="{% url 'instructor_earnings' %}" class="text-sm text-primary-500 hover:text-primary-600 transition-colors">
+            ← Back to Earnings
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if institution %}Edit Institution{% else %}Create Institution{% endif %} - Management{% endblock %}
+{% block page_title %}{% if institution %}Edit Institution{% else %}Create Institution{% endif %}{% endblock %}
+{% block page_subtitle %}{% if institution %}Update institution information{% else %}Add a new collaborating institution{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+            <h2 class="font-display font-bold text-xl text-gray-900 dark:text-white">
+                {% if institution %}Edit Institution{% else %}Create New Institution{% endif %}
+            </h2>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="p-6 space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Institution Name <span class="text-red-500">*</span>
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.name.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Signatory Name (Optional)
+                </label>
+                {{ form.signatory_name }}
+                {% if form.signatory_name.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.signatory_name.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Name of the person signing on behalf of the institution</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Signatory Title (Optional)
+                </label>
+                {{ form.signatory_title }}
+                {% if form.signatory_title.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.signatory_title.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">e.g., Executive Director, CEO, Dean, Director</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Institution Logo (Optional)
+                </label>
+                {{ form.logo }}
+                {% if form.logo.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.logo.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Upload institution's logo for certificates</p>
+                {% if institution.logo %}
+                <div class="mt-2">
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Current logo:</p>
+                    <img src="{{ institution.logo.url }}" alt="Current logo" class="h-20 object-contain">
+                </div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Signatory Signature (Optional)
+                </label>
+                {{ form.signature }}
+                {% if form.signature.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.signature.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Upload signatory's signature for certificates</p>
+                {% if institution.signature %}
+                <div class="mt-2">
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Current signature:</p>
+                    <img src="{{ institution.signature.url }}" alt="Current signature" class="h-16 object-contain">
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="flex items-center gap-4 pt-4">
+                <button type="submit" class="px-6 py-3 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-xl font-medium hover:shadow-lg hover:shadow-primary-500/25 transition-all duration-200">
+                    {% if institution %}Update Institution{% else %}Create Institution{% endif %}
+                </button>
+                <a href="{% url 'institution_list' %}" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white rounded-xl font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,370 @@
+{% extends 'base.html' %}
+
+{% block title %}Income Statement - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+{% block page_title %}Income Statement{% endblock %}
+{% block page_subtitle %}Income minus expenses (profit &amp; loss){% endblock %}
+
+{% block content %}
+<div id="income-page">
+<!-- ================= Filters ================= -->
+<form id="income-filters" method="get" action="{% url 'income_statement' %}" data-preset="{{ preset }}"
+      class="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm mb-6">
+    <div class="flex flex-col xl:flex-row xl:items-end gap-4">
+        <div class="flex-1 min-w-0">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Period</label>
+            <div class="flex gap-2 overflow-x-auto pb-1">
+                {% for key, label in presets.items %}
+                <button type="button" data-preset="{{ key }}" class="px-3 sm:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors {% if key == preset %}bg-primary-500 text-white shadow{% else %}bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600{% endif %}">{{ label }}</button>
+                {% endfor %}
+                <span class="px-3 sm:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap {% if preset == 'custom' %}bg-primary-500 text-white shadow{% else %}hidden{% endif %}">Custom</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-[1fr_1fr_auto] gap-2 sm:gap-3 items-end">
+            <div>
+                <label for="income-start" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">From</label>
+                <input id="income-start" type="date" name="start" value="{{ start_date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"
+                       class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+            </div>
+            <div>
+                <label for="income-end" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">To</label>
+                <input id="income-end" type="date" name="end" value="{{ end_date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"
+                       class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+            </div>
+            <button type="submit" class="col-span-2 sm:col-span-1 px-4 py-2 rounded-lg bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium whitespace-nowrap">Apply range</button>
+        </div>
+
+        <div class="xl:w-64">
+            <label for="income-course" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Course</label>
+            <select id="income-course" name="course" class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                <option value="">All courses</option>
+                {% for c in courses %}
+                <option value="{{ c.id }}" {% if selected_course and selected_course.id == c.id %}selected{% endif %}>{{ c.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
+        <p class="text-sm text-gray-600 dark:text-gray-300">
+            Showing <strong>{{ range_label }}</strong>
+            <span class="text-gray-400">({{ start_date|date:"M d, Y" }} – {{ end_date|date:"M d, Y" }}, {{ range_days }} day{{ range_days|pluralize }})</span>
+            {% if selected_course %}for <strong>{{ selected_course.title }}</strong>{% endif %}
+        </p>
+        <div class="flex items-center gap-3">
+            <span id="income-loading" class="hidden text-sm text-primary-500">Updating…</span>
+            {% if preset != '30' or selected_course %}
+            <a href="{% url 'income_statement' %}" data-reset class="text-sm text-gray-500 hover:text-primary-500">Reset filters</a>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+<div id="income-content" class="transition-opacity duration-200">
+{% if selected_course %}
+<div class="mb-6 p-3 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 text-sm">
+    Expenses cover the whole business and are not tied to a course, so the net figure below combines income from
+    <strong>{{ selected_course.title }}</strong> with <em>all</em> recorded expenses in the period.
+</div>
+{% endif %}
+
+<!-- ================= KPI cards ================= -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+        <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Total income</p>
+        <p class="text-xl sm:text-3xl font-display font-bold text-gray-900 dark:text-white mt-1">${{ revenue|floatformat:2 }}</p>
+        <p class="text-xs mt-1 {% if revenue_change is None %}text-gray-400{% elif revenue_change >= 0 %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+            {{ sales_count }} sale{{ sales_count|pluralize }}{% if revenue_change is None %} &middot; no previous data{% else %} &middot; {% if revenue_change >= 0 %}▲{% else %}▼{% endif %} {{ revenue_change }}% vs previous {{ range_days }} days{% endif %}
+        </p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+        <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Total expenses</p>
+        <p class="text-xl sm:text-3xl font-display font-bold text-gray-900 dark:text-white mt-1">${{ expense_total|floatformat:2 }}</p>
+        <p class="text-xs mt-1 {% if expense_change is None %}text-gray-400{% elif expense_change <= 0 %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+            {{ expense_count }} entr{{ expense_count|pluralize:"y,ies" }}{% if expense_change is None %} &middot; no previous data{% else %} &middot; {% if expense_change >= 0 %}▲{% else %}▼{% endif %} {{ expense_change }}% vs previous {{ range_days }} days{% endif %}
+        </p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border {% if net_profit >= 0 %}border-green-200 dark:border-green-800{% else %}border-red-200 dark:border-red-800{% endif %} shadow-sm">
+        <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Net {% if net_profit >= 0 %}profit{% else %}loss{% endif %}</p>
+        <p class="text-xl sm:text-3xl font-display font-bold mt-1 {% if net_profit >= 0 %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+            {% if net_profit < 0 %}-{% endif %}${{ abs_net_profit|floatformat:2 }}
+        </p>
+        <p class="text-xs mt-1 text-gray-400">
+            income − expenses
+        </p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+        <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Profit margin</p>
+        <p class="text-xl sm:text-3xl font-display font-bold text-gray-900 dark:text-white mt-1">{% if margin is not None %}{{ margin }}%{% else %}—{% endif %}</p>
+        <p class="text-xs mt-1 {% if net_change_amount >= 0 %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+            {% if net_change_amount >= 0 %}+{% else %}-{% endif %}${{ abs_net_change|floatformat:2 }} profit vs previous {{ range_days }} days
+        </p>
+    </div>
+</div>
+
+<!-- ================= Chart ================= -->
+<div class="bg-white dark:bg-gray-800 rounded-2xl p-5 sm:p-6 border border-gray-100 dark:border-gray-700 shadow-sm mb-6">
+    <h3 class="font-display font-bold text-lg text-gray-900 dark:text-white">Income vs expenses</h3>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Per {{ chart_data.granularity }} &middot; the line shows the net result</p>
+    <div class="relative h-64 sm:h-80"><canvas id="incomeChart"></canvas></div>
+</div>
+
+<!-- ================= Statement ================= -->
+<div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden mb-6">
+    <div class="p-5 sm:p-6 border-b border-gray-100 dark:border-gray-700">
+        <h3 class="font-display font-bold text-lg text-gray-900 dark:text-white">Statement</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400">{{ range_label }} &middot; approved sales income minus recorded expenses</p>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <tbody>
+                <tr class="bg-gray-50 dark:bg-gray-900/50">
+                    <td colspan="3" class="px-4 sm:px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Income</td>
+                </tr>
+                {% for r in income_rows %}
+                <tr class="border-b border-gray-50 dark:border-gray-800/60">
+                    <td class="px-4 sm:px-6 py-3 text-gray-700 dark:text-gray-300">
+                        <a href="?{% if preset == 'custom' %}start={{ start_date|date:'Y-m-d' }}&end={{ end_date|date:'Y-m-d' }}{% else %}period={{ preset }}{% endif %}&course={{ r.course_id }}" data-filter-link class="hover:text-primary-500">{{ r.course__title }}</a>
+                    </td>
+                    <td class="px-4 py-3 text-right text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ r.n }} sale{{ r.n|pluralize }} &middot; {{ r.share }}%</td>
+                    <td class="px-4 sm:px-6 py-3 text-right font-medium text-gray-900 dark:text-white">${{ r.total|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="px-4 sm:px-6 py-4 text-center text-gray-400">No approved sales in this period.</td></tr>
+                {% endfor %}
+                <tr class="border-b-2 border-gray-200 dark:border-gray-600 font-semibold text-gray-900 dark:text-white">
+                    <td class="px-4 sm:px-6 py-3">Total income</td>
+                    <td></td>
+                    <td class="px-4 sm:px-6 py-3 text-right">${{ revenue|floatformat:2 }}</td>
+                </tr>
+
+                <tr class="bg-gray-50 dark:bg-gray-900/50">
+                    <td colspan="3" class="px-4 sm:px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Expenses</td>
+                </tr>
+                {% for r in expense_rows %}
+                <tr class="border-b border-gray-50 dark:border-gray-800/60">
+                    <td class="px-4 sm:px-6 py-3 text-gray-700 dark:text-gray-300">{{ r.name }}</td>
+                    <td class="px-4 py-3 text-right text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ r.n }} entr{{ r.n|pluralize:"y,ies" }} &middot; {{ r.share }}%</td>
+                    <td class="px-4 sm:px-6 py-3 text-right font-medium text-gray-900 dark:text-white">${{ r.total|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="px-4 sm:px-6 py-4 text-center text-gray-400">No expenses recorded in this period.</td></tr>
+                {% endfor %}
+                <tr class="border-b-2 border-gray-200 dark:border-gray-600 font-semibold text-gray-900 dark:text-white">
+                    <td class="px-4 sm:px-6 py-3">Total expenses</td>
+                    <td></td>
+                    <td class="px-4 sm:px-6 py-3 text-right">-${{ expense_total|floatformat:2 }}</td>
+                </tr>
+
+                <tr class="font-bold {% if net_profit >= 0 %}bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300{% else %}bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300{% endif %}">
+                    <td class="px-4 sm:px-6 py-4">Net {% if net_profit >= 0 %}profit{% else %}loss{% endif %}</td>
+                    <td class="px-4 py-4 text-right text-xs font-medium">{% if margin is not None %}{{ margin }}% margin{% endif %}</td>
+                    <td class="px-4 sm:px-6 py-4 text-right text-base">{% if net_profit < 0 %}-{% endif %}${{ abs_net_profit|floatformat:2 }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ================= Details ================= -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-gray-100 dark:border-gray-700">
+            <h3 class="font-display font-bold text-lg text-gray-900 dark:text-white">Latest income</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Approved sales in this period</p>
+        </div>
+        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+            {% for e in recent_sales %}
+            <div class="p-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">{{ e.user.username|first|upper }}</div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ e.full_name|default:e.user.username }}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ e.course.title }}</p>
+                </div>
+                <div class="text-right flex-shrink-0">
+                    <p class="text-sm font-semibold text-gray-900 dark:text-white">${{ e.course.price }}</p>
+                    <p class="text-xs text-gray-400">{{ e.rd|date:"M d" }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <p class="p-6 text-center text-sm text-gray-500 dark:text-gray-400">No sales in this period.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+            <div>
+                <h3 class="font-display font-bold text-lg text-gray-900 dark:text-white">Expense entries</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">In this period</p>
+            </div>
+            <a href="{% url 'expense_list' %}" class="text-sm text-primary-500 hover:text-primary-600 font-medium">Manage →</a>
+        </div>
+        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+            {% for x in expense_items %}
+            <div class="p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ x.name }}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ x.date|date:"D, M d, Y" }} &middot; by {{ x.created_by.username|default:"(deleted user)" }}</p>
+                </div>
+                <span class="text-sm font-semibold text-gray-900 dark:text-white flex-shrink-0">${{ x.amount }}</span>
+            </div>
+            {% empty %}
+            <p class="p-6 text-center text-sm text-gray-500 dark:text-gray-400">No expenses in this period.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{{ chart_data|json_script:"income-data" }}
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const money = v => '$' + Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    let charts = [];
+
+    function themeColors() {
+        const dark = document.documentElement.classList.contains('dark');
+        return { text: dark ? '#9ca3af' : '#6b7280', grid: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' };
+    }
+
+    function make(id, config, values) {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        if (values && !values.some(v => v > 0)) {
+            const p = document.createElement('div');
+            p.className = 'absolute inset-0 flex items-center justify-center text-sm text-gray-400';
+            p.textContent = 'No data for the selected filters';
+            canvas.parentNode.appendChild(p);
+            return;
+        }
+        const c = themeColors();
+        config.options = Object.assign({ responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false } }, config.options || {});
+        config.options.plugins = Object.assign({ legend: { labels: { color: c.text, boxWidth: 12 } } }, config.options.plugins || {});
+        Object.values(config.options.scales || {}).forEach(s => {
+            s.ticks = Object.assign({ color: c.text }, s.ticks || {});
+            s.grid = Object.assign({ color: c.grid }, s.grid || {});
+        });
+        charts.push(new Chart(canvas, config));
+    }
+
+    function initCharts() {
+        charts.forEach(ch => ch.destroy());
+        charts = [];
+        const el = document.getElementById('income-data');
+        if (!el || typeof Chart === 'undefined') return;
+        const data = JSON.parse(el.textContent);
+        const xTicks = { maxRotation: 0, autoSkip: true, maxTicksLimit: 10 };
+
+        make('incomeChart', {
+            data: {
+                labels: data.labels,
+                datasets: [
+                    { type: 'bar', label: 'Income ($)', data: data.revenue, backgroundColor: 'rgba(34,197,94,0.6)', borderRadius: 4 },
+                    { type: 'bar', label: 'Expenses ($)', data: data.expenses, backgroundColor: 'rgba(239,68,68,0.6)', borderRadius: 4 },
+                    { type: 'line', label: 'Net ($)', data: data.net, borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.15)', fill: false, tension: 0.35, pointRadius: 2 }
+                ]
+            },
+            options: {
+                scales: {
+                    y: { ticks: { callback: money } },
+                    x: { ticks: xTicks }
+                },
+                plugins: { tooltip: { callbacks: { label: ctx => ctx.dataset.label.replace(' ($)', '') + ': ' + money(ctx.parsed.y) } } }
+            }
+        }, data.revenue.concat(data.expenses, data.net.map(Math.abs)));
+    }
+
+    // ---------- Dynamic filtering (no full page reload) ----------
+    const baseUrl = "{% url 'income_statement' %}";
+    let pending = null;
+
+    function currentRangeParams(form) {
+        const p = new URLSearchParams();
+        if (form.dataset.preset === 'custom') {
+            p.set('start', form.start.value);
+            p.set('end', form.end.value);
+        } else {
+            p.set('period', form.dataset.preset);
+        }
+        return p;
+    }
+
+    function withCourse(params, form) {
+        if (form.course.value) params.set('course', form.course.value);
+        return params;
+    }
+
+    async function load(url, push = true) {
+        const content = document.getElementById('income-content');
+        const loading = document.getElementById('income-loading');
+        if (content) content.classList.add('opacity-50', 'pointer-events-none');
+        if (loading) loading.classList.remove('hidden');
+        if (pending) pending.abort();
+        pending = new AbortController();
+        try {
+            const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, signal: pending.signal });
+            const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+            const fresh = doc.getElementById('income-page');
+            if (!res.ok || !fresh) { window.location.href = url; return; }  // e.g. session expired -> normal navigation
+            document.getElementById('income-page').replaceWith(fresh);
+            if (push) history.pushState({ income: true }, '', url);
+            initCharts();
+        } catch (err) {
+            if (err.name !== 'AbortError') window.location.href = url;
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        const form = document.getElementById('income-filters');
+        if (!form) return;
+        const presetBtn = e.target.closest('#income-filters [data-preset]');
+        if (presetBtn && presetBtn.tagName === 'BUTTON') {
+            e.preventDefault();
+            const p = withCourse(new URLSearchParams({ period: presetBtn.dataset.preset }), form);
+            load(baseUrl + '?' + p.toString());
+            return;
+        }
+        const link = e.target.closest('#income-page a[data-reset], #income-page a[data-filter-link]');
+        if (link && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            load(link.href);
+        }
+    });
+
+    document.addEventListener('submit', function (e) {
+        if (e.target.id !== 'income-filters') return;
+        e.preventDefault();
+        const form = e.target;
+        if (!form.start.value || !form.end.value) { form.reportValidity(); return; }
+        const p = withCourse(new URLSearchParams({ start: form.start.value, end: form.end.value }), form);
+        load(baseUrl + '?' + p.toString());
+    });
+
+    document.addEventListener('change', function (e) {
+        if (e.target.id !== 'income-course') return;
+        const form = document.getElementById('income-filters');
+        load(baseUrl + '?' + withCourse(currentRangeParams(form), form).toString());
+    });
+
+    window.addEventListener('popstate', () => load(window.location.href, false));
+
+    // Re-color charts when the theme toggle switches light/dark
+    new MutationObserver(() => {
+        const c = themeColors();
+        charts.forEach(ch => {
+            if (ch.options.plugins.legend.labels) ch.options.plugins.legend.labels.color = c.text;
+            Object.values(ch.options.scales || {}).forEach(s => { if (s.ticks) s.ticks.color = c.text; if (s.grid) s.grid.color = c.grid; });
+            ch.update('none');
+        });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+    initCharts();
+})();
+</script>
+{% endblock %}

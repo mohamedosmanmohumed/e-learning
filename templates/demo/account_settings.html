@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Settings - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+{% block page_title %}Account & Security Settings{% endblock %}
+{% block page_subtitle %}Manage your account preferences and security{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8">
+    <!-- Active Sessions Section -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div class="p-4 sm:p-6 border-b border-gray-100 dark:border-gray-700">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="font-display font-bold text-xl text-gray-900 dark:text-white">Active Sessions</h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Manage your active sessions and revoke access from any device</p>
+                </div>
+                {% if total_sessions > 1 %}
+                <form method="post" action="{% url 'revoke_all_other_sessions' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="px-4 py-2 text-sm font-medium text-red-500 hover:text-red-600 transition-colors">
+                        Revoke All Other Sessions
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+            {% for session in active_sessions %}
+            <div class="p-4 sm:p-6 {% if session.is_current %}bg-gradient-to-r from-primary-50 to-accent-50 dark:from-primary-900/20 dark:to-accent-900/20{% else %}hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors{% endif %}">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div class="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl {% if session.is_current %}bg-gradient-to-br from-primary-500 to-accent-500{% else %}bg-gray-100 dark:bg-gray-700{% endif %} flex items-center justify-center flex-shrink-0">
+                            {% if session.device_type == 'mobile' %}
+                            <svg class="w-6 h-6 {% if session.is_current %}text-white{% else %}text-gray-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                            </svg>
+                            {% else %}
+                            <svg class="w-6 h-6 {% if session.is_current %}text-white{% else %}text-gray-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                            {% endif %}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-3 mb-2">
+                                <h3 class="font-semibold text-gray-900 dark:text-white">
+                                    {{ session.browser }} on {{ session.os }}
+                                    {% if session.is_current %}- Current Session{% endif %}
+                                </h3>
+                                {% if session.is_current %}
+                                <span class="inline-flex items-center gap-1 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-xs font-medium rounded-full">
+                                    <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                                    Current
+                                </span>
+                                {% endif %}
+                            </div>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{ session.device_type|title }} Device</p>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div>
+                                    <p class="text-xs text-gray-400 dark:text-gray-500 mb-1">IP Address</p>
+                                    <p class="text-sm font-mono text-gray-700 dark:text-gray-300">{{ session.ip_address|default:"Unknown" }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 dark:text-gray-500 mb-1">Location</p>
+                                    <p class="text-sm text-gray-700 dark:text-gray-300">{{ session.location|default:"Unknown" }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 dark:text-gray-500 mb-1">Last Active</p>
+                                    <p class="text-sm text-gray-700 dark:text-gray-300">
+                                        {% if session.last_activity %}
+                                            {{ session.last_activity|timesince }} ago
+                                        {% else %}
+                                            Just now
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 dark:text-gray-500 mb-1">Device</p>
+                                    <p class="text-sm text-gray-700 dark:text-gray-300">{{ session.device_type|title }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% if not session.is_current %}
+                    <form method="post" action="{% url 'revoke_session' session.id %}" onsubmit="return confirm('Are you sure you want to revoke this session?');">
+                        {% csrf_token %}
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all duration-200">
+                            Revoke Session
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="p-4 sm:p-6 text-center text-gray-500 dark:text-gray-400">
+                <p>No active sessions found.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Security Settings -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div class="p-4 sm:p-6 border-b border-gray-100 dark:border-gray-700">
+            <h2 class="font-display font-bold text-xl text-gray-900 dark:text-white">Security Settings</h2>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Enhance your account security with these options</p>
+        </div>
+        
+        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+            <!-- Two-Factor Authentication -->
+            <div class="p-4 sm:p-6 flex items-center justify-between gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">Two-Factor Authentication</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 break-words">After your password, enter a code we email to {% if user.email %}{{ user.email }}{% else %}you{% endif %}</p>
+                        {% if not user.email or not profile.is_email_verified %}{% if not profile.two_factor_enabled %}<p class="text-xs text-yellow-600 dark:text-yellow-400 mt-1">Requires a verified email address.</p>{% endif %}{% endif %}
+                    </div>
+                </div>
+                {% include 'partials/security_switch.html' with setting='two_factor_enabled' enabled=profile.two_factor_enabled label='Two-Factor Authentication' %}
+            </div>
+
+            <!-- Login Notifications -->
+            <div class="p-4 sm:p-6 flex items-center justify-between gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">Login Notifications</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 break-words">Get an email every time someone logs into your account</p>
+                        {% if not user.email %}<p class="text-xs text-yellow-600 dark:text-yellow-400 mt-1">Requires an email address in your profile.</p>{% endif %}
+                    </div>
+                </div>
+                {% include 'partials/security_switch.html' with setting='login_notifications' enabled=profile.login_notifications label='Login Notifications' %}
+            </div>
+
+            <!-- Session Timeout -->
+            <div class="p-4 sm:p-6 flex items-center justify-between gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">Auto-Logout</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 break-words">Automatically log out after 30 minutes of inactivity</p>
+                    </div>
+                </div>
+                {% include 'partials/security_switch.html' with setting='auto_logout' enabled=profile.auto_logout label='Auto-Logout' %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Change -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div class="p-4 sm:p-6 border-b border-gray-100 dark:border-gray-700">
+            <h2 class="font-display font-bold text-xl text-gray-900 dark:text-white">Change Password</h2>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Update your password to keep your account secure</p>
+        </div>
+        
+        <div class="p-4 sm:p-6">
+            <form method="post" action="{% url 'change_password' %}" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Current Password</label>
+                    <input type="password" name="current_password" autocomplete="current-password" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all" placeholder="••••••••" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">New Password</label>
+                    <input type="password" name="new_password" autocomplete="new-password" minlength="8" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all" placeholder="••••••••" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Confirm New Password</label>
+                    <input type="password" name="confirm_password" autocomplete="new-password" minlength="8" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="w-full px-6 py-3 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-xl font-medium hover:shadow-lg hover:shadow-primary-500/25 transition-all duration-200">
+                    Update Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Account Preferences -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div class="p-4 sm:p-6 border-b border-gray-100 dark:border-gray-700">
+            <h2 class="font-display font-bold text-xl text-gray-900 dark:text-white">Account Preferences</h2>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Customize your learning experience</p>
+        </div>
+        
+        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+            <!-- Dark Mode -->
+            <div class="p-4 sm:p-6 flex items-center justify-between gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-gray-700 to-gray-900 dark:from-indigo-500 dark:to-purple-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-white dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                        <svg class="w-6 h-6 text-white hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">Dark Mode</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 break-words">Use dark theme for the interface</p>
+                    </div>
+                </div>
+                <button type="button" class="theme-toggle relative w-14 h-8 bg-gray-300 dark:bg-primary-500 rounded-full transition-colors duration-200" role="switch" aria-checked="false" aria-label="Dark mode">
+                    <span class="absolute top-1 left-1 w-6 h-6 bg-white rounded-full shadow transition-transform duration-200 dark:translate-x-6"></span>
+                </button>
+            </div>
+
+            <!-- Email Notifications -->
+            <div class="p-4 sm:p-6 flex items-center justify-between gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">Email Notifications</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 break-words">Receive course updates and promotional emails</p>
+                    </div>
+                </div>
+                <button class="relative w-14 h-8 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full transition-colors duration-200" onclick="this.classList.toggle('bg-gray-300'); this.classList.toggle('bg-gradient-to-r');">
+                    <span class="absolute left-1 top-1 w-6 h-6 bg-white rounded-full shadow transition-transform duration-200 translate-x-6"></span>
+                </button>
+            </div>
+
+            <!-- Marketing Emails -->
+            <div class="p-4 sm:p-6 flex items-center justify-between gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">Marketing Communications</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 break-words">Receive personalized course recommendations</p>
+                    </div>
+                </div>
+                <button class="relative w-14 h-8 bg-gray-300 dark:bg-gray-600 rounded-full transition-colors duration-200" onclick="this.classList.toggle('bg-gray-300'); this.classList.toggle('bg-gradient-to-r'); this.querySelector('span').classList.toggle('translate-x-6');">
+                    <span class="absolute left-1 top-1 w-6 h-6 bg-white rounded-full shadow transition-transform duration-200"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="bg-gradient-to-r from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-2xl border border-red-200 dark:border-red-800 overflow-hidden">
+        <div class="p-4 sm:p-6">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                    <h2 class="font-display font-bold text-xl text-red-600 dark:text-red-400">Danger Zone</h2>
+                    <p class="text-red-600/70 dark:text-red-400/70 text-sm mt-1">Irreversible and destructive actions</p>
+                </div>
+            </div>
+            <div class="mt-6 p-4 bg-white dark:bg-gray-800 rounded-xl border border-red-200 dark:border-red-800">
+                <form method="post" action="{% url 'delete_account' %}" onsubmit="return confirm('Are you sure you want to permanently delete your account? This action cannot be undone.');" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    {% csrf_token %}
+                    <div class="min-w-0">
+                        <h3 class="font-semibold text-gray-900 dark:text-white">Delete Account</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Permanently delete your account and all data</p>
+                        <input type="password" name="password" autocomplete="current-password" placeholder="Enter your password to confirm" required class="mt-3 w-full sm:w-72 px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-800 bg-gray-50 dark:bg-gray-900 text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all">
+                    </div>
+                    <button type="submit" class="self-start sm:self-auto px-6 py-3 bg-red-500 text-white rounded-xl font-medium hover:bg-red-600 transition-colors shadow-lg shadow-red-500/25">
+                        Delete Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

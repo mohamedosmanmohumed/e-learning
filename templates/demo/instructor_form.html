@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if instructor %}Edit Instructor{% else %}Create Instructor{% endif %} - Management{% endblock %}
+{% block page_title %}{% if instructor %}Edit Instructor{% else %}Create Instructor{% endif %}{% endblock %}
+{% block page_subtitle %}{% if instructor %}Update instructor information{% else %}Add a new instructor to the platform{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+            <h2 class="font-display font-bold text-xl text-gray-900 dark:text-white">
+                {% if instructor %}Edit Instructor{% else %}Create New Instructor{% endif %}
+            </h2>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="p-6 space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Full Name <span class="text-red-500">*</span>
+                </label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.full_name.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Title (Optional)
+                </label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.title.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">e.g., Professor, Senior Instructor, Lecturer</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Profile Image (Optional)
+                </label>
+                {{ form.profile_image }}
+                {% if form.profile_image.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.profile_image.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Upload instructor's profile picture</p>
+                {% if instructor.profile_image %}
+                <div class="mt-2">
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Current profile image:</p>
+                    <img src="{{ instructor.profile_image.url }}" alt="Current profile" class="w-20 h-20 rounded-full object-cover">
+                </div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Signature Image (Optional)
+                </label>
+                {{ form.signature }}
+                {% if form.signature.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.signature.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Upload instructor's signature for certificates</p>
+                {% if instructor.signature %}
+                <div class="mt-2">
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Current signature:</p>
+                    <img src="{{ instructor.signature.url }}" alt="Current signature" class="h-16 object-contain">
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="flex items-center gap-4 pt-4">
+                <button type="submit" class="px-6 py-3 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-xl font-medium hover:shadow-lg hover:shadow-primary-500/25 transition-all duration-200">
+                    {% if instructor %}Update Instructor{% else %}Create Instructor{% endif %}
+                </button>
+                <a href="{% url 'instructor_list' %}" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white rounded-xl font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

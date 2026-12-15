@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Purchase {{ course.title }} - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+
+{% block page_title %}Purchase Course{% endblock %}
+{% block page_subtitle %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="p-8">
+            <!-- Course Summary -->
+            <div class="flex items-start gap-4 mb-8 pb-8 border-b border-gray-200 dark:border-gray-700">
+                {% if course.thumbnail_src %}
+                    <img src="{{ course.thumbnail_src }}" alt="{{ course.title }}" class="w-32 h-24 object-cover rounded-lg">
+                {% endif %}
+                <div class="flex-1">
+                    <h2 class="font-display font-bold text-xl text-gray-900 dark:text-white mb-2">{{ course.title }}</h2>
+                    <div class="flex items-center gap-3">
+                        {% if course.original_price %}
+                            <span class="text-gray-400 line-through">${{ course.original_price }}</span>
+                        {% endif %}
+                        <span class="text-2xl font-bold text-primary-600 dark:text-primary-400">${{ course.price }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Purchase Form -->
+            <h3 class="font-semibold text-lg text-gray-900 dark:text-white mb-6">Complete Your Purchase</h3>
+            
+            {% if user_profile and user_profile.full_name and user_profile.phone_number and user_profile.address and user_profile.city %}
+            <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 mb-6">
+                <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <div>
+                        <h4 class="font-medium text-green-900 dark:text-green-300 mb-1">Your information is already saved</h4>
+                        <p class="text-sm text-green-800 dark:text-green-400">We've pre-filled your details from your profile. You only need to select a payment method and enter the transaction reference.</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name {% if user_profile and user_profile.full_name %}<span class="text-green-600 dark:text-green-400 text-xs">(Saved)</span>{% endif %}</label>
+                        {{ form.full_name }}
+                        {% if user_profile and user_profile.full_name %}
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">From your profile</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Phone Number {% if user_profile and user_profile.phone_number %}<span class="text-green-600 dark:text-green-400 text-xs">(Saved)</span>{% endif %}</label>
+                        {{ form.phone_number }}
+                        {% if user_profile and user_profile.phone_number %}
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">From your profile</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Country <span class="text-red-500">*</span></label>
+                    {{ form.country }}
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">City <span class="text-red-500">*</span></label>
+                    {{ form.city }}
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Payment Method <span class="text-red-500">*</span></label>
+                    {{ form.payment_method }}
+                </div>
+
+                <!-- Payment Instructions -->
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+                    <h4 class="font-medium text-blue-900 dark:text-blue-300 mb-2">Payment Instructions</h4>
+                    <ul class="text-sm text-blue-800 dark:text-blue-400 space-y-1">
+                        <li>• Zaad: Use the autodial commands below to send payment</li>
+                        <li>• Edahab: Use the autodial commands below to send payment</li>
+                    </ul>
+                </div>
+
+                <!-- Autodial Commands (shown dynamically based on payment method) -->
+                <div id="payment-commands" class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 hidden" data-course-price="{{ course.price }}">
+                    <h4 class="font-medium text-green-900 dark:text-green-300 mb-3">Autodial Commands</h4>
+                    <div id="zaad-commands" class="hidden">
+                        <p class="text-sm text-green-800 dark:text-green-400 mb-2">For Zaad (Dollar):</p>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <code class="px-3 py-2 bg-white dark:bg-gray-800 rounded-lg text-sm font-mono text-green-900 dark:text-green-300 flex-1 dial-command" data-base-command="*883*485752*">*883*485752*{{ course.price }}#</code>
+                                <button type="button" onclick="dialCommand('*883*485752*{{ course.price }}#')" class="px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-lg transition-colors dial-button" data-base-command="*883*485752*">
+                                    Dial
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-sm text-green-600 dark:text-green-400 italic mt-3">Shilling commands coming soon</p>
+                    </div>
+                    <div id="edahab-commands" class="hidden">
+                        <p class="text-sm text-green-800 dark:text-green-400 mb-2">For Edahab (Dollar):</p>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <code class="px-3 py-2 bg-white dark:bg-gray-800 rounded-lg text-sm font-mono text-green-900 dark:text-green-300 flex-1 dial-command" data-base-command="*663*765186*">*663*765186*{{ course.price }}#</code>
+                                <button type="button" onclick="dialCommand('*663*765186*{{ course.price }}#')" class="px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-lg transition-colors dial-button" data-base-command="*663*765186*">
+                                    Dial
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-sm text-green-600 dark:text-green-400 italic mt-3">Shilling commands coming soon</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'course_detail' course.id %}" class="px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        Cancel
+                    </a>
+                    <button type="submit" class="flex-1 px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition-colors">
+                        Submit Purchase Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const paymentMethodSelect = document.querySelector('select[name="payment_method"]');
+    const paymentCommandsDiv = document.getElementById('payment-commands');
+    const zaadCommandsDiv = document.getElementById('zaad-commands');
+    const edahabCommandsDiv = document.getElementById('edahab-commands');
+    const coursePrice = "{{ course.price }}";
+
+    // Convert decimal to asterisk for autodial commands
+    function formatPriceForDial(price) {
+        return price.toString().replace('.', '*');
+    }
+
+    const formattedPrice = formatPriceForDial(coursePrice);
+
+    // Update command codes with formatted price
+    document.querySelectorAll('.dial-command').forEach(code => {
+        const baseCommand = code.getAttribute('data-base-command');
+        code.textContent = baseCommand + formattedPrice + '#';
+    });
+    document.querySelectorAll('.dial-button').forEach(button => {
+        const baseCommand = button.getAttribute('data-base-command');
+        button.setAttribute('onclick', 'dialCommand(\'' + baseCommand + formattedPrice + '#\')');
+    });
+
+    if (paymentMethodSelect) {
+        paymentMethodSelect.addEventListener('change', function() {
+            const selectedMethod = this.value;
+            
+            // Show/hide the commands section
+            if (selectedMethod === 'zaad' || selectedMethod === 'edahab') {
+                paymentCommandsDiv.classList.remove('hidden');
+                
+                // Show specific commands based on selection
+                if (selectedMethod === 'zaad') {
+                    zaadCommandsDiv.classList.remove('hidden');
+                    edahabCommandsDiv.classList.add('hidden');
+                } else if (selectedMethod === 'edahab') {
+                    zaadCommandsDiv.classList.add('hidden');
+                    edahabCommandsDiv.classList.remove('hidden');
+                }
+            } else {
+                paymentCommandsDiv.classList.add('hidden');
+            }
+        });
+    }
+});
+
+function dialCommand(command) {
+    // Create tel: link and trigger it
+    const telLink = document.createElement('a');
+    telLink.href = 'tel:' + command;
+    telLink.click();
+}
+</script>
+{% endblock %}

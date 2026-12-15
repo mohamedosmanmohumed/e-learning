@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Become an Instructor - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+{% block page_title %}Become an Instructor{% endblock %}
+{% block page_subtitle %}Join our platform and share your expertise{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="p-6 md:p-10">
+            <div class="mb-8 text-center">
+                <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Join Our Teaching Community</h2>
+                <p class="text-gray-600 dark:text-gray-400">
+                    Share your expertise with students worldwide. As an independent instructor on our platform, you'll have access to our audience and earn revenue from your courses.
+                </p>
+            </div>
+
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Full Name <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.full_name }}
+                        {% if form.full_name.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.full_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Email <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.email.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Phone Number
+                        </label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.phone_number.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Professional Title
+                        </label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.title.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Professional Biography <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.bio }}
+                    {% if form.bio.errors %}
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.bio.errors.0 }}</p>
+                        {% endif %}
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Tell us about your teaching experience, educational background, and why you'd like to join our platform.</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Areas of Expertise <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.expertise_areas }}
+                    {% if form.expertise_areas.errors %}
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.expertise_areas.errors.0 }}</p>
+                        {% endif %}
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">e.g., Python, Web Development, Data Science, Graphic Design (comma-separated)</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Proposed Courses <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.proposed_courses }}
+                    {% if form.proposed_courses.errors %}
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.proposed_courses.errors.0 }}</p>
+                        {% endif %}
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Describe the courses you plan to offer on our platform, including topics and target audience.</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Sample Teaching Video URL
+                    </label>
+                    {{ form.sample_video_url }}
+                    {% if form.sample_video_url.errors %}
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.sample_video_url.errors.0 }}</p>
+                        {% endif %}
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Link to a sample of your teaching (YouTube, Vimeo, etc.)</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Requested Profit Share Percentage <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.profit_share_request }}
+                    {% if form.profit_share_request.errors %}
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.profit_share_request.errors.0 }}</p>
+                        {% endif %}
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">What percentage of course revenue would you like? (Standard is 70%, negotiable based on experience and course quality)</p>
+                </div>
+
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+                    <h4 class="font-semibold text-blue-900 dark:text-blue-300 mb-2">Revenue Sharing Model</h4>
+                    <p class="text-sm text-blue-800 dark:text-blue-400">
+                        • Your share: You receive X% of all course sales<br>
+                        • Platform share: We receive (100-X)% for platform maintenance, marketing, and support<br>
+                        • Example: If you request 70%, the platform receives 30%<br>
+                        • Transparent reporting: You'll have full access to your earnings dashboard<br>
+                        • No monthly payouts: Earnings are tracked and payments are coordinated manually
+                    </p>
+                </div>
+
+                <button type="submit" class="w-full px-6 py-4 bg-gradient-to-r from-primary-500 to-accent-500 hover:from-primary-600 hover:to-accent-600 text-white font-semibold rounded-xl transition-colors">
+                    Submit Application
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

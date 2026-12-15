@@ -1,0 +1,946 @@
+{% load static %}
+<div id="video-wrapper-{{ video_id }}" class="custom-video-wrapper relative w-full aspect-video bg-black rounded-xl overflow-hidden group" data-lesson-id="{{ lesson_id }}" data-video-id="{{ video_id }}">
+    <!-- YouTube IFrame -->
+    <div id="yt-player-{{ video_id }}" class="w-full h-full pointer-events-none"></div>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner-{{ video_id }}" class="custom-loading-spinner absolute inset-0 z-10 flex items-center justify-center bg-black/50">
+        <div class="w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
+    </div>
+
+    <!-- Video Title Overlay -->
+    <div id="video-title-{{ video_id }}" class="custom-video-title absolute top-4 left-4 right-4 z-10 text-white text-sm font-medium opacity-0 transition-opacity">
+        <span class="bg-black/50 px-3 py-1 rounded">Video Lesson</span>
+    </div>
+
+    <!-- Transparent Interaction Shield -->
+    <div id="video-shield-{{ video_id }}" class="absolute inset-0 z-10 cursor-pointer flex items-center justify-center">
+        <button id="center-play-btn-{{ video_id }}" class="custom-center-play-btn p-4 rounded-full bg-black/60 text-white opacity-0 transition-opacity duration-300">
+            <svg id="center-play-icon-{{ video_id }}" class="custom-center-icon w-10 h-10" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="center-pause-icon-{{ video_id }}" class="custom-center-icon w-10 h-10 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+    </div>
+
+    <!-- Custom Control Bar -->
+    <div id="control-bar-{{ video_id }}" class="custom-control-bar absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/95 via-black/70 to-transparent p-4 flex flex-col gap-3 opacity-0 transition-opacity">
+        <!-- Seekbar -->
+        <div class="relative w-full h-2 bg-gray-700 rounded-full overflow-hidden">
+            <div id="progress-bar-{{ video_id }}" class="custom-progress-bar absolute top-0 left-0 h-full bg-green-500 rounded-full transition-all duration-100" style="width: 0%"></div>
+            <input type="range" id="seek-bar-{{ video_id }}" value="0" min="0" max="100" class="custom-seek-bar absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer">
+        </div>
+
+        <div class="flex items-center justify-between text-white">
+            <!-- Left controls: Play, time, skip buttons -->
+            <div class="flex items-center gap-3">
+                <button id="btn-play-pause-{{ video_id }}" class="flex items-center justify-center w-10 h-10 hover:bg-white/10 rounded-full transition-colors">
+                    <svg id="play-icon-{{ video_id }}" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="pause-icon-{{ video_id }}" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+
+                <span id="time-display-{{ video_id }}" class="custom-time-display text-sm font-mono">00:00</span>
+
+                <div class="flex items-center gap-2">
+                    <button id="btn-rewind-{{ video_id }}" class="flex items-center gap-1 px-2 py-1 bg-white/10 rounded hover:bg-white/20 transition-colors">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+                        <span class="text-xs">20s</span>
+                    </button>
+                    <button id="btn-forward-{{ video_id }}" class="flex items-center gap-1 px-2 py-1 bg-white/10 rounded hover:bg-white/20 transition-colors">
+                        <span class="text-xs">10s</span>
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right controls: speed, fullscreen, remaining time -->
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <button id="btn-speed-{{ video_id }}" class="flex items-center justify-center w-8 h-8 hover:bg-white/10 rounded transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </button>
+
+                    <!-- Speed Dropdown Menu -->
+                    <div id="speed-dropdown-{{ video_id }}" class="speed-dropdown absolute bottom-full right-0 mb-2 bg-black/90 text-white rounded-lg overflow-hidden hidden z-30 min-w-[80px]">
+                        <button class="speed-option w-full px-4 py-2 text-sm hover:bg-white/20 transition-colors text-left" data-speed="0.5">0.5x</button>
+                        <button class="speed-option w-full px-4 py-2 text-sm hover:bg-white/20 transition-colors text-left" data-speed="0.75">0.75x</button>
+                        <button class="speed-option w-full px-4 py-2 text-sm hover:bg-white/20 transition-colors text-left active" data-speed="1">1x</button>
+                        <button class="speed-option w-full px-4 py-2 text-sm hover:bg-white/20 transition-colors text-left" data-speed="1.25">1.25x</button>
+                        <button class="speed-option w-full px-4 py-2 text-sm hover:bg-white/20 transition-colors text-left" data-speed="1.5">1.5x</button>
+                        <button class="speed-option w-full px-4 py-2 text-sm hover:bg-white/20 transition-colors text-left" data-speed="2">2x</button>
+                    </div>
+                </div>
+
+                <button id="btn-fullscreen-{{ video_id }}" class="flex items-center justify-center w-8 h-8 hover:bg-white/10 rounded transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                </button>
+
+                <span id="remaining-time-{{ video_id }}" class="text-sm font-mono text-gray-300">- 00:00</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Mobile-specific responsive styles */
+@media (max-width: 640px) {
+    .custom-control-bar {
+        padding: 16px 12px !important;
+        gap: 12px !important;
+    }
+
+    .custom-seek-bar {
+        height: 8px !important;
+    }
+
+    .custom-center-play-btn {
+        padding: 16px !important;
+    }
+
+    .custom-center-icon {
+        width: 36px !important;
+        height: 36px !important;
+    }
+
+
+
+    /* Larger touch targets for mobile */
+    .custom-video-wrapper button {
+        min-width: 48px;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Ensure fullscreen button is always accessible on mobile */
+    [id^="btn-fullscreen-"] {
+        position: relative;
+        z-index: 30;
+    }
+
+    /* Progress bar styling */
+    .custom-progress-bar {
+        height: 8px !important;
+    }
+}
+
+/* Desktop styles */
+@media (min-width: 641px) {
+    .custom-loading-spinner {
+        display: none !important;
+    }
+}
+
+/* Adjust layout for very small screens */
+@media (max-width: 400px) {
+    .custom-time-display {
+        font-size: 12px !important;
+    }
+
+    .custom-video-wrapper .text-sm {
+        font-size: 12px !important;
+    }
+
+    .custom-video-wrapper .text-xs {
+        font-size: 10px !important;
+    }
+
+    /* Make buttons smaller on very small screens */
+    .custom-video-wrapper button svg {
+        width: 18px !important;
+        height: 18px !important;
+    }
+
+    .custom-video-wrapper button.w-6 svg {
+        width: 20px !important;
+        height: 20px !important;
+    }
+}
+
+/* Ensure controls are tap-friendly on all mobile devices */
+@media (hover: none) and (pointer: coarse) {
+    /* Increase touch target size for touch devices */
+    .custom-video-wrapper button {
+        min-width: 52px;
+        min-height: 52px;
+    }
+}
+
+/* iOS-specific fixes */
+@supports (-webkit-touch-callout: none) {
+    .custom-seek-bar {
+        appearance: none;
+        -webkit-appearance: none;
+    }
+
+    .custom-seek-bar::-webkit-slider-thumb {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #22c55e;
+        cursor: pointer;
+    }
+
+    /* Fix fullscreen button on iOS */
+    [id^="btn-fullscreen-"] {
+        -webkit-tap-highlight-color: transparent;
+        cursor: pointer;
+    }
+}
+
+/* Speed dropdown styling */
+.speed-dropdown {
+    transition: opacity 0.2s ease;
+}
+
+.speed-option {
+    position: relative;
+}
+
+.speed-option:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Active speed indicator */
+.speed-option.active {
+    background-color: rgba(34, 197, 94, 0.3);
+    font-weight: 600;
+}
+
+</style>
+
+<script>
+// Load YouTube IFrame API asynchronously
+var tag = document.createElement('script');
+tag.src = "https://www.youtube.com/iframe_api";
+var firstScriptTag = document.getElementsByTagName('script')[0];
+firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+// Global player instances
+var ytPlayers = {};
+var playerConfigs = {};
+var hideTimeouts = {};
+
+// Initialize player when API is ready
+function onYouTubeIframeAPIReady() {
+    document.querySelectorAll('[id^="video-wrapper-"]').forEach(function(wrapper) {
+        var videoId = wrapper.id.replace('video-wrapper-', '');
+        var lessonId = wrapper.getAttribute('data-lesson-id');
+        var ytVideoId = wrapper.getAttribute('data-video-id');
+
+        if (!ytVideoId) return;
+
+        // Detect iOS Chrome
+        var isIOSChrome = /CriOS/i.test(navigator.userAgent) && /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        // Use simpler config for iOS Chrome to avoid error 153
+        var playerVars = {
+            'autoplay': 0,
+            'controls': 0,
+            'disablekb': 1,
+            'fs': 1,
+            'rel': 0,
+            'modestbranding': 1,
+            'iv_load_policy': 3,
+            'playsinline': 1,
+            'origin': window.location.origin
+        };
+
+        // For iOS Chrome, use even simpler config
+        if (isIOSChrome) {
+            playerVars = {
+                'autoplay': 0,
+                'controls': 1,
+                'rel': 0,
+                'modestbranding': 1
+            };
+        }
+
+        // For iOS Safari, allow fullscreen by setting playsinline to 0
+        if (isIOS && !isIOSChrome) {
+            playerVars.playsinline = 0;
+        }
+
+        // Initialize player
+        ytPlayers[videoId] = new YT.Player('yt-player-' + videoId, {
+            videoId: ytVideoId,
+            playerVars: playerVars,
+            events: {
+                'onReady': function(event) { onPlayerReady(event, videoId, lessonId); },
+                'onStateChange': function(event) { onPlayerStateChange(event, videoId, lessonId); },
+                'onError': function(event) { onPlayerError(event, videoId); }
+            }
+        });
+
+        // Initialize player config
+        playerConfigs[videoId] = {
+            lessonId: lessonId,
+            maxWatchedTime: 0,
+            duration: 0,
+            isSeeking: false,
+            completed: false,
+            isIOSChrome: isIOSChrome
+        };
+    });
+}
+
+function onPlayerReady(event, videoId, lessonId) {
+    var player = event.target;
+    var duration = player.getDuration();
+    playerConfigs[videoId].duration = duration;
+
+    // Update time display
+    updateTimeDisplay(videoId, 0, duration);
+
+    // Hide loading spinner
+    var loadingSpinner = document.querySelector('.custom-loading-spinner');
+    if (loadingSpinner) {
+        loadingSpinner.style.display = 'none';
+    }
+
+    // Initialize center button to show play icon
+    updateCenterPlayButton(videoId, true);
+
+    // For iOS Chrome with native controls, hide custom controls and shield
+    if (playerConfigs[videoId].isIOSChrome) {
+        var controlBar = document.getElementById('control-bar-' + videoId);
+        var videoTitle = document.getElementById('video-title-' + videoId);
+        var centerBtn = document.getElementById('center-play-btn-' + videoId);
+        var shield = document.getElementById('video-shield-' + videoId);
+
+        if (controlBar) controlBar.style.display = 'none';
+        if (videoTitle) videoTitle.style.display = 'none';
+        if (centerBtn) centerBtn.style.display = 'none';
+        if (shield) shield.style.display = 'none';
+
+        // Still track progress for completion
+        setInterval(function() {
+            trackProgress(videoId);
+        }, 1000);
+        return;
+    }
+
+    // Show controls initially
+    var controlBar = document.getElementById('control-bar-' + videoId);
+    var videoTitle = document.getElementById('video-title-' + videoId);
+    var centerBtn = document.getElementById('center-play-btn-' + videoId);
+
+    if (controlBar) {
+        controlBar.classList.remove('opacity-0');
+        controlBar.classList.add('opacity-100');
+    }
+    if (videoTitle) {
+        videoTitle.classList.remove('opacity-0');
+        videoTitle.classList.add('opacity-100');
+    }
+    if (centerBtn) {
+        centerBtn.classList.remove('opacity-0');
+        centerBtn.classList.add('opacity-100');
+    }
+
+    // Auto-hide controls after 3 seconds of inactivity
+    var wrapper = document.getElementById('video-wrapper-' + videoId);
+
+    function resetHideTimer() {
+        clearTimeout(hideTimeouts[videoId]);
+        var controlBar = document.getElementById('control-bar-' + videoId);
+        var videoTitle = document.getElementById('video-title-' + videoId);
+        var centerBtn = document.getElementById('center-play-btn-' + videoId);
+
+        // Show controls
+        if (controlBar) {
+            controlBar.classList.remove('opacity-0');
+            controlBar.classList.add('opacity-100');
+        }
+        if (videoTitle) {
+            videoTitle.classList.remove('opacity-0');
+            videoTitle.classList.add('opacity-100');
+        }
+        if (centerBtn) {
+            centerBtn.classList.remove('opacity-0');
+            centerBtn.classList.add('opacity-100');
+        }
+
+        // Only auto-hide on desktop, not on mobile
+        if (window.innerWidth > 640) {
+            hideTimeouts[videoId] = setTimeout(function() {
+                if (player.getPlayerState() == YT.PlayerState.PLAYING) {
+                    if (controlBar) {
+                        controlBar.classList.remove('opacity-100');
+                        controlBar.classList.add('opacity-0');
+                    }
+                    if (videoTitle) {
+                        videoTitle.classList.remove('opacity-100');
+                        videoTitle.classList.add('opacity-0');
+                    }
+                    if (centerBtn) {
+                        centerBtn.classList.remove('opacity-100');
+                        centerBtn.classList.add('opacity-0');
+                    }
+                }
+            }, 3000);
+        }
+    }
+
+    // Reset timer on mouse movement (desktop) - not on mobile
+    if (window.innerWidth > 640) {
+        wrapper.addEventListener('mousemove', resetHideTimer);
+    }
+
+    // Initial call
+    resetHideTimer();
+
+    // Start progress tracking interval
+    setInterval(function() {
+        trackProgress(videoId);
+    }, 1000);
+
+    // Setup control event listeners
+    setupControls(videoId, lessonId);
+}
+
+function onPlayerStateChange(event, videoId, lessonId) {
+    var player = event.target;
+
+    if (event.data == YT.PlayerState.PLAYING) {
+        updatePlayPauseButton(videoId, true);
+        updateCenterPlayButton(videoId, false);
+    } else if (event.data == YT.PlayerState.PAUSED) {
+        updatePlayPauseButton(videoId, false);
+        updateCenterPlayButton(videoId, true);
+    } else if (event.data == YT.PlayerState.ENDED) {
+        updatePlayPauseButton(videoId, false);
+        updateCenterPlayButton(videoId, true);
+        // Mark complete on ENDED event as well (backup)
+        markLessonComplete(lessonId);
+    }
+}
+
+function onPlayerError(event, videoId) {
+    var errorCodes = {
+        2: 'Invalid parameter value',
+        5: 'HTML5 player error',
+        100: 'Video not found',
+        101: 'Embed not allowed',
+        150: 'HTML5 player error',
+        153: 'Not embeddable (requires special permissions)'
+    };
+
+    var errorCode = event.data;
+    var errorMessage = errorCodes[errorCode] || 'Unknown error';
+
+    console.error('YouTube Player Error:', errorCode, errorMessage);
+
+    // Show error message to user
+    var wrapper = document.getElementById('video-wrapper-' + videoId);
+    if (wrapper) {
+        var existingError = wrapper.querySelector('.player-error-message');
+        if (!existingError) {
+            var errorDiv = document.createElement('div');
+            errorDiv.className = 'player-error-message absolute inset-0 z-50 flex items-center justify-center bg-black/80 text-white p-4 text-center';
+            errorDiv.innerHTML = '<p class="text-sm">Video player error: ' + errorMessage + ' (' + errorCode + ')</p><p class="text-xs mt-2 opacity-70">Please try refreshing the page</p>';
+            wrapper.appendChild(errorDiv);
+        }
+    }
+}
+
+function setupControls(videoId, lessonId) {
+    var player = ytPlayers[videoId];
+    var config = playerConfigs[videoId];
+    
+    // Play/Pause button
+    document.getElementById('btn-play-pause-' + videoId).addEventListener('click', function(e) {
+        e.stopPropagation();
+        togglePlayPause(videoId);
+    });
+    
+    // Center play button
+    var centerPlayBtn = document.getElementById('center-play-btn-' + videoId);
+    centerPlayBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        e.preventDefault();
+        if (player.getPlayerState() == YT.PlayerState.PLAYING) {
+            player.pauseVideo();
+        } else {
+            player.playVideo();
+        }
+    });
+
+    // Add touch event for center button on mobile
+    centerPlayBtn.addEventListener('touchend', function(e) {
+        e.stopPropagation();
+        e.preventDefault();
+        if (player.getPlayerState() == YT.PlayerState.PLAYING) {
+            player.pauseVideo();
+        } else {
+            player.playVideo();
+        }
+    });
+    
+    // Video shield click - toggle controls visibility
+    var shield = document.getElementById('video-shield-' + videoId);
+
+    function toggleControls(e) {
+        // Don't toggle if clicking on the center button
+        if (e.target.closest('#center-play-btn-' + videoId)) {
+            return;
+        }
+
+        e.stopPropagation();
+        e.preventDefault();
+
+        var controlBar = document.getElementById('control-bar-' + videoId);
+        var videoTitle = document.getElementById('video-title-' + videoId);
+        var centerBtn = document.getElementById('center-play-btn-' + videoId);
+
+        // Clear the auto-hide timer
+        clearTimeout(hideTimeouts[videoId]);
+
+        if (controlBar.classList.contains('opacity-0')) {
+            // Show controls
+            controlBar.classList.remove('opacity-0');
+            controlBar.classList.add('opacity-100');
+            if (videoTitle) {
+                videoTitle.classList.remove('opacity-0');
+                videoTitle.classList.add('opacity-100');
+            }
+            if (centerBtn) {
+                centerBtn.classList.remove('opacity-0');
+                centerBtn.classList.add('opacity-100');
+            }
+
+            // Only reset auto-hide timer on desktop, not on mobile
+            if (window.innerWidth > 640) {
+                resetHideTimer();
+            }
+        } else {
+            // Hide controls
+            controlBar.classList.remove('opacity-100');
+            controlBar.classList.add('opacity-0');
+            if (videoTitle) {
+                videoTitle.classList.remove('opacity-100');
+                videoTitle.classList.add('opacity-0');
+            }
+            if (centerBtn) {
+                centerBtn.classList.remove('opacity-100');
+                centerBtn.classList.add('opacity-0');
+            }
+        }
+    }
+
+    shield.addEventListener('click', toggleControls);
+
+    // Mobile double-tap to seek (left side rewind, right side forward)
+    var lastTap = 0;
+    shield.addEventListener('touchend', function(e) {
+        // Don't handle if clicking on center button
+        if (e.target.closest('#center-play-btn-' + videoId)) {
+            return;
+        }
+
+        var currentTime = new Date().getTime();
+        var tapLength = currentTime - lastTap;
+
+        if (tapLength < 300 && tapLength > 0) {
+            // Double tap detected - handle seeking
+            var rect = shield.getBoundingClientRect();
+            var tapX = e.changedTouches[0].clientX - rect.left;
+            var midpoint = rect.width / 2;
+
+            if (tapX < midpoint) {
+                // Left side - rewind 20s
+                var currentVideoTime = player.getCurrentTime();
+                var newTime = Math.max(0, currentVideoTime - 20);
+                player.seekTo(newTime, true);
+            } else {
+                // Right side - forward 10s
+                var currentVideoTime = player.getCurrentTime();
+                var duration = player.getDuration();
+                var newTime = Math.min(duration, currentVideoTime + 10);
+                player.seekTo(newTime, true);
+            }
+
+            e.preventDefault();
+        } else {
+            // Single tap - toggle controls
+            toggleControls(e);
+        }
+
+        lastTap = currentTime;
+    });
+    
+    // Seek bar (allow free seeking)
+    var seekBar = document.getElementById('seek-bar-' + videoId);
+    seekBar.addEventListener('input', function(e) {
+        var seekTo = (this.value / 100) * config.duration;
+        player.seekTo(seekTo, true);
+    });
+
+    // Rewind 20 seconds
+    document.getElementById('btn-rewind-' + videoId).addEventListener('click', function(e) {
+        e.stopPropagation();
+        var currentTime = player.getCurrentTime();
+        var newTime = Math.max(0, currentTime - 20);
+        player.seekTo(newTime, true);
+    });
+
+    // Forward 10 seconds
+    document.getElementById('btn-forward-' + videoId).addEventListener('click', function(e) {
+        e.stopPropagation();
+        var currentTime = player.getCurrentTime();
+        var duration = player.getDuration();
+        var newTime = Math.min(duration, currentTime + 10);
+        player.seekTo(newTime, true);
+    });
+
+    // Speed control button - toggle dropdown
+    var speedBtn = document.getElementById('btn-speed-' + videoId);
+    var speedDropdown = document.getElementById('speed-dropdown-' + videoId);
+
+    speedBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        e.preventDefault();
+        speedDropdown.classList.toggle('hidden');
+    });
+
+    // Touch support for mobile
+    speedBtn.addEventListener('touchend', function(e) {
+        e.stopPropagation();
+        e.preventDefault();
+        speedDropdown.classList.toggle('hidden');
+    });
+
+    // Speed dropdown options
+    speedDropdown.querySelectorAll('.speed-option').forEach(function(option) {
+        option.addEventListener('click', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            var speed = parseFloat(this.getAttribute('data-speed'));
+            player.setPlaybackRate(speed);
+
+            // Update active state
+            speedDropdown.querySelectorAll('.speed-option').forEach(function(opt) {
+                opt.classList.remove('active');
+            });
+            this.classList.add('active');
+
+            speedDropdown.classList.add('hidden');
+        });
+
+        // Touch support for mobile options
+        option.addEventListener('touchend', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            var speed = parseFloat(this.getAttribute('data-speed'));
+            player.setPlaybackRate(speed);
+
+            // Update active state
+            speedDropdown.querySelectorAll('.speed-option').forEach(function(opt) {
+                opt.classList.remove('active');
+            });
+            this.classList.add('active');
+
+            speedDropdown.classList.add('hidden');
+        });
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!speedBtn.contains(e.target) && !speedDropdown.contains(e.target)) {
+            speedDropdown.classList.add('hidden');
+        }
+    });
+
+    // Fullscreen
+    var fullscreenBtn = document.getElementById('btn-fullscreen-' + videoId);
+
+    // Handle both click and touch events for mobile
+    fullscreenBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        e.preventDefault();
+        toggleFullscreen(videoId);
+    });
+
+    // Add touch event for better mobile support
+    fullscreenBtn.addEventListener('touchend', function(e) {
+        e.stopPropagation();
+        e.preventDefault();
+        toggleFullscreen(videoId);
+    });
+    
+    // Tab visibility auto-pause
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            if (player.getPlayerState() == YT.PlayerState.PLAYING) {
+                player.pauseVideo();
+            }
+        }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Only handle shortcuts if the video wrapper is in viewport and focused
+        var wrapper = document.getElementById('video-wrapper-' + videoId);
+        if (!wrapper) return;
+
+        var rect = wrapper.getBoundingClientRect();
+        var isInViewport = rect.top >= 0 && rect.left >= 0 && rect.bottom <= window.innerHeight && rect.right <= window.innerWidth;
+
+        if (!isInViewport) return;
+
+        // Space or K for play/pause
+        if (e.code === 'Space' || e.code === 'KeyK') {
+            e.preventDefault();
+            togglePlayPause(videoId);
+        }
+        // Left arrow for rewind 20s
+        else if (e.code === 'ArrowLeft') {
+            e.preventDefault();
+            var currentTime = player.getCurrentTime();
+            var newTime = Math.max(0, currentTime - 20);
+            player.seekTo(newTime, true);
+        }
+        // Right arrow for forward 10s
+        else if (e.code === 'ArrowRight') {
+            e.preventDefault();
+            var currentTime = player.getCurrentTime();
+            var duration = player.getDuration();
+            var newTime = Math.min(duration, currentTime + 10);
+            player.seekTo(newTime, true);
+        }
+        // F for fullscreen
+        else if (e.code === 'KeyF') {
+            e.preventDefault();
+            toggleFullscreen(videoId);
+        }
+    });
+
+    // Mobile fullscreen support - handle orientation change
+    window.addEventListener('orientationchange', function() {
+        setTimeout(function() {
+            if (player && player.getDuration) {
+                var duration = player.getDuration();
+                playerConfigs[videoId].duration = duration;
+            }
+        }, 500);
+    });
+}
+
+function toggleFullscreen(videoId) {
+    var wrapper = document.getElementById('video-wrapper-' + videoId);
+    var player = ytPlayers[videoId];
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+    // Check if already in fullscreen
+    if (document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.msFullscreenElement ||
+        document.mozFullScreenElement) {
+
+        // Exit fullscreen
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+            document.msExitFullscreen();
+        } else if (document.mozCancelFullScreen) {
+            document.mozCancelFullScreen();
+        }
+    } else {
+        // For iOS, use YouTube's internal fullscreen API
+        if (isIOS && player) {
+            // Try to get the iframe from the player
+            var iframe = player.getIframe();
+            if (iframe) {
+                // Try webkit-specific fullscreen for iOS Safari
+                if (iframe.webkitRequestFullscreen) {
+                    iframe.webkitRequestFullscreen();
+                } else if (iframe.webkitEnterFullscreen) {
+                    iframe.webkitEnterFullscreen();
+                } else if (iframe.requestFullscreen) {
+                    iframe.requestFullscreen();
+                } else {
+                    // Fallback: use YouTube's internal fullscreen
+                    try {
+                        player.setFullscreen(true);
+                    } catch (e) {
+                        console.error('Fullscreen not available:', e);
+                    }
+                }
+            }
+        }
+        // For other browsers, use standard fullscreen API on wrapper
+        else if (wrapper.requestFullscreen) {
+            wrapper.requestFullscreen();
+        } else if (wrapper.webkitRequestFullscreen) {
+            wrapper.webkitRequestFullscreen();
+        } else if (wrapper.msRequestFullscreen) {
+            wrapper.msRequestFullscreen();
+        } else if (wrapper.mozRequestFullScreen) {
+            wrapper.mozRequestFullScreen();
+        }
+    }
+}
+
+function togglePlayPause(videoId) {
+    var player = ytPlayers[videoId];
+    if (player.getPlayerState() == YT.PlayerState.PLAYING) {
+        player.pauseVideo();
+    } else {
+        player.playVideo();
+    }
+}
+
+function updatePlayPauseButton(videoId, isPlaying) {
+    var playIcon = document.getElementById('play-icon-' + videoId);
+    var pauseIcon = document.getElementById('pause-icon-' + videoId);
+
+    if (isPlaying) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+    } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+    }
+}
+
+function updateCenterPlayButton(videoId, showPlay) {
+    var playIcon = document.getElementById('center-play-icon-' + videoId);
+    var pauseIcon = document.getElementById('center-pause-icon-' + videoId);
+    var centerBtn = document.getElementById('center-play-btn-' + videoId);
+
+    if (showPlay) {
+        // Show play icon, button always visible when paused
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        centerBtn.classList.remove('opacity-0');
+        centerBtn.classList.add('opacity-100');
+    } else {
+        // Show pause icon, button only visible on hover when playing (desktop) or always on mobile
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        // On mobile, keep it visible; on desktop, it will be hidden by the auto-hide timer
+        if (window.innerWidth <= 640) {
+            centerBtn.classList.remove('opacity-0');
+            centerBtn.classList.add('opacity-100');
+        }
+    }
+}
+
+function trackProgress(videoId) {
+    var player = ytPlayers[videoId];
+    var config = playerConfigs[videoId];
+
+    if (!player || !player.getCurrentTime) return;
+
+    var currentTime = player.getCurrentTime();
+    var duration = config.duration;
+
+    // Update maxWatchedTime for tracking purposes
+    if (currentTime > config.maxWatchedTime) {
+        config.maxWatchedTime = currentTime;
+    }
+
+    // Update seek bar and progress bar
+    var progress = (currentTime / duration) * 100;
+    var seekBar = document.getElementById('seek-bar-' + videoId);
+    if (seekBar) {
+        seekBar.value = progress;
+    }
+    var progressBar = document.querySelector('.custom-progress-bar');
+    if (progressBar) {
+        progressBar.style.width = progress + '%';
+    }
+
+    // Update time display (current time only)
+    var timeDisplay = document.querySelector('.custom-time-display');
+    if (timeDisplay) {
+        timeDisplay.textContent = formatTime(currentTime);
+    }
+
+    // Update remaining time
+    var remainingTime = document.getElementById('remaining-time-' + videoId);
+    if (remainingTime) {
+        var remaining = duration - currentTime;
+        remainingTime.textContent = '- ' + formatTime(remaining);
+    }
+
+    // Check for completion at 95% or more
+    if (progress >= 95 && !config.completed) {
+        config.completed = true;
+        markLessonComplete(config.lessonId);
+    }
+}
+
+function updateTimeDisplay(videoId, currentTime, duration) {
+    var currentFormatted = formatTime(currentTime);
+    var timeDisplay = document.querySelector('.custom-time-display');
+    if (timeDisplay) {
+        timeDisplay.textContent = currentFormatted;
+    }
+
+    // Update remaining time
+    var remainingTime = document.getElementById('remaining-time-' + videoId);
+    if (remainingTime) {
+        var remaining = duration - currentTime;
+        remainingTime.textContent = '- ' + formatTime(remaining);
+    }
+}
+
+function formatTime(seconds) {
+    if (isNaN(seconds)) return '00:00';
+    
+    var hours = Math.floor(seconds / 3600);
+    var minutes = Math.floor((seconds % 3600) / 60);
+    var secs = Math.floor(seconds % 60);
+    
+    if (hours > 0) {
+        return hours + ':' + padZero(minutes) + ':' + padZero(secs);
+    }
+    return padZero(minutes) + ':' + padZero(secs);
+}
+
+function padZero(num) {
+    return num < 10 ? '0' + num : num;
+}
+
+function markLessonComplete(lessonId) {
+    if (!lessonId) return;
+
+    // Send completion event to backend
+    fetch('/lessons/' + lessonId + '/complete/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({})
+    })
+    .then(function(response) {
+        if (response.ok) {
+            console.log('Lesson marked as complete');
+        }
+    })
+    .catch(function(error) {
+        console.error('Error marking lesson complete:', error);
+    });
+}
+
+function getCookie(name) {
+    var cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>

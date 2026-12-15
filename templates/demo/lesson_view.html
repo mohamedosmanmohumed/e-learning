@@ -1,0 +1,404 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ lesson.title }} - {{ course.title }}{% endblock %}
+
+{% block page_title %}{{ lesson.title }}{% endblock %}
+{% block page_subtitle %}{{ course.title }} - Module {{ forloop.counter }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto pb-8">
+    <div class="flex flex-col lg:grid lg:grid-cols-12 gap-8">
+        <!-- Video Player -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden fixed top-14 left-0 right-0 z-40 lg:static lg:z-auto">
+                <!-- Custom YouTube Video Player -->
+                {% include 'partials/custom_video_player.html' with video_id=lesson.youtube_video_id lesson_id=lesson.id %}
+            </div>
+
+            <!-- Spacer for fixed video on mobile -->
+            <div class="h-[350px] lg:hidden"></div>
+
+            <!-- Lesson Info -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div class="p-6 border-t border-gray-200 dark:border-gray-700">
+                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+                        <div class="flex-1">
+                            <h2 class="font-display font-bold text-xl sm:text-2xl text-gray-900 dark:text-white mb-2">{{ lesson.title }}</h2>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm">
+                                {{ course.title }} > {{ module.title }}
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            {% if is_completed %}
+                                <span class="inline-flex items-center gap-1 px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full text-sm font-medium">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Completed
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if lesson.description %}
+                        <div class="prose dark:prose-invert max-w-none">
+                            <p class="text-gray-700 dark:text-gray-300">{{ lesson.description }}</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- Materials Section -->
+                    {% if lesson_materials or module_materials %}
+                        <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                            <h3 class="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                                Course Materials
+                            </h3>
+
+                            <!-- Module Materials -->
+                            {% if module_materials %}
+                                <div class="mb-4">
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">Module Resources:</p>
+                                    <div class="space-y-2">
+                                        {% for material in module_materials %}
+                                            <a href="{% if material.file %}{{ material.file.url }}{% else %}{{ material.file_url }}{% endif %}" target="_blank" class="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                                                <div class="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
+                                                    <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                                    </svg>
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ material.title }}</p>
+                                                    {% if material.description %}
+                                                        <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ material.description }}</p>
+                                                    {% endif %}
+                                                </div>
+                                                <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                                </svg>
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <!-- Lesson Materials -->
+                            {% if lesson_materials %}
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">Lesson Resources:</p>
+                                    <div class="space-y-2">
+                                        {% for material in lesson_materials %}
+                                            <a href="{% if material.file %}{{ material.file.url }}{% else %}{{ material.file_url }}{% endif %}" target="_blank" class="flex items-center gap-3 p-3 bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/30 rounded-lg transition-colors">
+                                                <div class="w-10 h-10 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
+                                                    <svg class="w-5 h-5 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                                    </svg>
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ material.title }}</p>
+                                                    {% if material.description %}
+                                                        <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ material.description }}</p>
+                                                    {% endif %}
+                                                </div>
+                                                <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                                </svg>
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Navigation -->
+                    <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                        <div class="flex flex-col gap-3">
+                            <!-- Mobile: Full width buttons -->
+                            <div class="flex flex-col gap-3 sm:hidden">
+                                {% if previous_lesson %}
+                                    <a href="{% url 'lesson_view' previous_lesson.id %}" class="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                                        </svg>
+                                        Previous Lesson
+                                    </a>
+                                {% endif %}
+
+                                {% if next_lesson %}
+                                    <a href="{% url 'next_lesson' lesson.id %}" class="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-primary-500 hover:bg-primary-600 text-white transition-colors">
+                                        Next Lesson
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                        </svg>
+                                    </a>
+                                {% else %}
+                                    {% if is_last_lesson_in_module and has_quiz %}
+                                        {% if quiz_passed %}
+                                            <a href="{% url 'next_lesson' lesson.id %}" class="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-green-500 hover:bg-green-600 text-white transition-colors">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                                </svg>
+                                                Quiz Passed - Continue
+                                            </a>
+                                        {% elif is_completed %}
+                                            <a href="{% url 'quiz' module.id %}" class="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white transition-colors shadow-lg shadow-purple-500/30">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                </svg>
+                                                Enter Quiz
+                                            </a>
+                                        {% else %}
+                                            <button disabled class="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-gray-400 dark:bg-gray-600 text-gray-700 dark:text-gray-300 cursor-not-allowed">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                                </svg>
+                                                Complete This Lesson to Enter Quiz
+                                            </button>
+                                        {% endif %}
+                                    {% else %}
+                                        {% if can_mark_complete %}
+                                            <a href="{% url 'next_lesson' lesson.id %}" class="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-green-500 hover:bg-green-600 text-white transition-colors">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                                </svg>
+                                                Finish Course
+                                            </a>
+                                        {% else %}
+                                            <button disabled class="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-gray-400 dark:bg-gray-600 text-gray-700 dark:text-gray-300 cursor-not-allowed">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                                </svg>
+                                                Complete This Lesson to Finish Course
+                                            </button>
+                                        {% endif %}
+                                    {% endif %}
+                                {% endif %}
+
+                                <a href="{% url 'course_detail' course.id %}" class="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                                    </svg>
+                                    Back to Course
+                                </a>
+                            </div>
+
+                            <!-- Desktop: Horizontal layout -->
+                            <div class="hidden sm:flex sm:items-center sm:justify-between">
+                                {% if previous_lesson %}
+                                    <a href="{% url 'lesson_view' previous_lesson.id %}" class="flex items-center gap-2 px-6 py-3 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                                        </svg>
+                                        Previous
+                                    </a>
+                                {% else %}
+                                    <div></div>
+                                {% endif %}
+
+                                <a href="{% url 'course_detail' course.id %}" class="flex items-center gap-2 px-6 py-3 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 transition-colors">
+                                    Back to Course
+                                </a>
+
+                                {% if next_lesson %}
+                                    <a href="{% url 'next_lesson' lesson.id %}" class="flex items-center gap-2 px-6 py-3 rounded-lg bg-primary-500 hover:bg-primary-600 text-white transition-colors">
+                                        Next
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                        </svg>
+                                    </a>
+                                {% else %}
+                                    {% if is_last_lesson_in_module and has_quiz %}
+                                        {% if quiz_passed %}
+                                            <a href="{% url 'next_lesson' lesson.id %}" class="flex items-center gap-2 px-6 py-3 rounded-lg bg-green-500 hover:bg-green-600 text-white transition-colors">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                                </svg>
+                                                Quiz Passed - Continue
+                                            </a>
+                                        {% elif is_completed %}
+                                            <a href="{% url 'quiz' module.id %}" class="flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white transition-colors shadow-lg shadow-purple-500/30">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                </svg>
+                                                Enter Quiz
+                                            </a>
+                                        {% else %}
+                                            <button disabled class="flex items-center gap-2 px-6 py-3 rounded-lg bg-gray-400 dark:bg-gray-600 text-gray-700 dark:text-gray-300 cursor-not-allowed">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                                </svg>
+                                                Complete This Lesson to Enter Quiz
+                                            </button>
+                                        {% endif %}
+                                    {% else %}
+                                        {% if can_mark_complete %}
+                                            <a href="{% url 'next_lesson' lesson.id %}" class="flex items-center gap-2 px-6 py-3 rounded-lg bg-green-500 hover:bg-green-600 text-white transition-colors">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                                </svg>
+                                                Finish Course
+                                            </a>
+                                        {% else %}
+                                            <button disabled class="flex items-center gap-2 px-6 py-3 rounded-lg bg-gray-400 dark:bg-gray-600 text-gray-700 dark:text-gray-300 cursor-not-allowed">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                                </svg>
+                                                Complete This Lesson to Finish Course
+                                            </button>
+                                        {% endif %}
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson List Sidebar -->
+        <div class="lg:col-span-4 block min-h-[400px]">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border-2 border-gray-200 dark:border-gray-700 overflow-hidden sticky top-20">
+                <!-- Header with Search -->
+                <div class="p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Course Content</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{ course.title }}</p>
+                    <div class="relative">
+                        <input type="text" id="lesson-search" placeholder="Search lessons..." class="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                </div>
+                <!-- Progress Bar -->
+                <div class="px-4 py-3 bg-gradient-to-r from-primary-50 to-accent-50 dark:from-primary-900/20 dark:to-accent-900/20 border-b border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Progress</span>
+                        <span class="text-sm font-semibold text-primary-600 dark:text-primary-400">{{ progress_percent|default:0 }}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div class="bg-gradient-to-r from-primary-500 to-accent-500 h-2 rounded-full transition-all duration-300" style="width: {{ progress_percent|default:0 }}%"></div>
+                    </div>
+                </div>
+                <!-- Lesson List -->
+                <div class="max-h-[400px] lg:max-h-[500px] overflow-y-auto" id="lesson-list">
+                    {% if course.modules.all %}
+                        {% for module in course.modules.all %}
+                            <div class="border-b border-gray-200 dark:border-gray-700 last:border-b-0 module-section" data-module="{{ module.title|lower }}">
+                                <!-- Module Header (Collapsible) -->
+                                <button class="w-full p-4 bg-gray-50 dark:bg-gray-900/30 hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors flex items-center justify-between group" onclick="toggleModule({{ forloop.counter }})">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+                                            <span class="text-sm font-bold text-primary-600 dark:text-primary-400">{{ forloop.counter }}</span>
+                                        </div>
+                                        <div class="text-left">
+                                            <h4 class="font-medium text-sm text-gray-900 dark:text-white">
+                                                {{ module.title }}
+                                            </h4>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                                {{ module.lessons.all|length }} lessons
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <svg class="w-5 h-5 text-gray-400 transform transition-transform duration-200" id="module-chevron-{{ forloop.counter }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                    </svg>
+                                </button>
+                                <!-- Module Lessons -->
+                                <div class="divide-y divide-gray-100 dark:divide-gray-800" id="module-lessons-{{ forloop.counter }}">
+                                    {% for l in module.lessons.all %}
+                                        <a href="{% url 'lesson_view' l.id %}" class="lesson-item block p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors {% if l.id == lesson.id %}bg-primary-50 dark:bg-primary-900/20 border-l-4 border-primary-500{% endif %}" data-lesson="{{ l.title|lower }}">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-7 h-7 rounded flex items-center justify-center text-xs font-medium flex-shrink-0 {% if l.id == lesson.id %}bg-primary-500 text-white shadow-md shadow-primary-500/30{% elif l.id in completed_lesson_ids %}bg-green-500 text-white shadow-md shadow-green-500/30{% else %}bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400{% endif %}">
+                                                    {{ forloop.counter }}
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="text-sm font-medium text-gray-900 dark:text-white truncate {% if l.id == lesson.id %}text-primary-600 dark:text-primary-400{% endif %}">
+                                                        {{ l.title }}
+                                                    </p>
+                                                    <div class="flex items-center gap-2 mt-1">
+                                                        {% if l.id in completed_lesson_ids %}
+                                                            <span class="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
+                                                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                                                </svg>
+                                                                Completed
+                                                            </span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                {% if l.id == lesson.id %}
+                                                    <div class="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></div>
+                                                {% endif %}
+                                            </div>
+                                        </a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="p-4 text-center text-gray-500 dark:text-gray-400">
+                            No modules available
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <script>
+        // Toggle module visibility
+        function toggleModule(moduleNum) {
+            const lessonsDiv = document.getElementById(`module-lessons-${moduleNum}`);
+            const chevron = document.getElementById(`module-chevron-${moduleNum}`);
+            
+            if (lessonsDiv.style.display === 'none') {
+                lessonsDiv.style.display = 'block';
+                chevron.style.transform = 'rotate(0deg)';
+            } else {
+                lessonsDiv.style.display = 'none';
+                chevron.style.transform = 'rotate(-90deg)';
+            }
+        }
+
+        // Search functionality
+        document.getElementById('lesson-search').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const lessonItems = document.querySelectorAll('.lesson-item');
+            const moduleSections = document.querySelectorAll('.module-section');
+            
+            lessonItems.forEach(item => {
+                const lessonTitle = item.getAttribute('data-lesson');
+                if (lessonTitle.includes(searchTerm)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            // Hide empty modules
+            moduleSections.forEach(section => {
+                const visibleLessons = section.querySelectorAll('.lesson-item[style="display: block;"], .lesson-item:not([style*="display"])');
+                if (visibleLessons.length === 0 && searchTerm) {
+                    section.style.display = 'none';
+                } else {
+                    section.style.display = 'block';
+                }
+            });
+        });
+
+        // Auto-scroll to current lesson
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentLesson = document.querySelector('.lesson-item.border-l-4');
+            if (currentLesson) {
+                currentLesson.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+        </script>
+    </div>
+</div>
+{% endblock %}

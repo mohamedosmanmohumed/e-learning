@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}End-of-Course Evaluation - {{ course.title }}{% endblock %}
+
+{% block page_title %}🎓 End-of-Course Evaluation Survey{% endblock %}
+{% block page_subtitle %}{{ course.title }} <span class="text-xs text-gray-500 dark:text-gray-400 mt-1 block">Ra'yi-uurinta Dhameystirka Koorsada</span>{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="p-8">
+            <!-- Header -->
+            <div class="mb-8">
+                <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-6">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                        <div>
+                            <p class="text-sm font-medium text-yellow-800 dark:text-yellow-200">Required for Certificate</p>
+                            <p class="text-sm text-yellow-700 dark:text-yellow-300 mt-1">You must complete this evaluation to receive your course completion certificate.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post" class="space-y-8">
+                {% csrf_token %}
+
+                <!-- Dimension 1: The Course Content -->
+                <div class="border-b border-gray-200 dark:border-gray-700 pb-6">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 text-sm font-bold">1</span>
+                            Dimension 1: Course Content
+                        </h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-10">Nuxurka Koorsada</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1 ml-10">Goal: Check if the lessons were clear, useful, and valuable.</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-10">Yool: hubi in casharadu ahaayeen qaar cad, faa'iido leh, isla markaana qaar qiimo leh.</p>
+                    </div>
+                    <div class="space-y-4 ml-10">
+                        <div class="space-y-2">
+                            <label class="text-base font-semibold text-gray-900 dark:text-white">How clear and well-structured was the course material?</label>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Sida loo habeeyay isla markaana loo dhigay nuxurka koorsadu sidee bay kuugu muuqatay?</p>
+                            <div class="space-y-2">
+                                {% for value, label in form.material_clarity.field.choices %}
+                                    <label class="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                        <input type="radio" name="material_clarity" value="{{ value }}" required class="w-4 h-4 text-primary-600">
+                                        <span class="text-gray-700 dark:text-gray-300">{{ label }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-base font-semibold text-gray-900 dark:text-white">Did this course achieve your personal or professional learning goals?</label>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Koorsadani ma kaaga jawaabtay noocay ahaydba yoolalkii aad ka lahayd wax-barashada?</p>
+                            <div class="space-y-2">
+                                {% for value, label in form.learning_goals_achieved.field.choices %}
+                                    <label class="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                        <input type="radio" name="learning_goals_achieved" value="{{ value }}" required class="w-4 h-4 text-primary-600">
+                                        <span class="text-gray-700 dark:text-gray-300">{{ label }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dimension 2: The Teacher & Video Delivery -->
+                <div class="border-b border-gray-200 dark:border-gray-700 pb-6">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 text-sm font-bold">2</span>
+                            Dimension 2: Teacher, Video Delivery & Pricing
+                        </h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-10">Macallinka, Muuqaallada & Qiimaha</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1 ml-10">Goal: Check teaching, video quality, and speed.</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-10">Ujeeddo: Barashada, tayada fiidyaha, iyo xawaaraha.</p>
+                    </div>
+                    <div class="space-y-4 ml-10">
+                        <div class="space-y-2">
+                            <label class="text-base font-semibold text-gray-900 dark:text-white">How effective was the instructor at explaining complex concepts?</label>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Sida uu macallinku u sharraxay nuxurka iyo arrimaha kakan sidee bay ahayd?</p>
+                            <div class="space-y-2">
+                                {% for value, label in form.instructor_effectiveness.field.choices %}
+                                    <label class="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                        <input type="radio" name="instructor_effectiveness" value="{{ value }}" required class="w-4 h-4 text-primary-600">
+                                        <span class="text-gray-700 dark:text-gray-300">{{ label }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-base font-semibold text-gray-900 dark:text-white">How would you rate the quality of the video and audio (clarity, lighting, pacing)?</label>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Sidee u qiimayn lahayd tayada muuqaalka iyo codka macallinka ah sida iftiinka, hab-dhawaqa, iyo socodka casharka?</p>
+                            <div class="space-y-2">
+                                {% for value, label in form.video_audio_quality.field.choices %}
+                                    <label class="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                        <input type="radio" name="video_audio_quality" value="{{ value }}" required class="w-4 h-4 text-primary-600">
+                                        <span class="text-gray-700 dark:text-gray-300">{{ label }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-base font-semibold text-gray-900 dark:text-white">How would you rate the price of this course in relation to its value?</label>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Qiimaha koorsadu sidee kula yahay marka loo eego faa'iidada iyo aqoonta aad ka heshay?</p>
+                            <div class="space-y-2">
+                                {% for value, label in form.pricing_value.field.choices %}
+                                    <label class="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                        <input type="radio" name="pricing_value" value="{{ value }}" required class="w-4 h-4 text-primary-600">
+                                        <span class="text-gray-700 dark:text-gray-300">{{ label }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dimension 3: The Platform & User Experience -->
+                <div class="border-b border-gray-200 dark:border-gray-700 pb-6">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 text-sm font-bold">3</span>
+                            Dimension 3: Platform & User Experience
+                        </h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-10">Isticmaalka Mareegta</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1 ml-10">Goal: Make sure the website works well and is easy to use.</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-10">Ujeeddo: Hubinta in websiteka si fiican u shaqeynayo oo suurtan tahay in la isticmaalo.</p>
+                    </div>
+                    <div class="space-y-4 ml-10">
+                        <div class="space-y-2">
+                            <label class="text-base font-semibold text-gray-900 dark:text-white">How smooth was your experience using the website (navigation, video player, downloading materials)?</label>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Sidee ayay kuugu dhacday isticmaalka websayd-ku sida isku gooshida casharrada, shididda muuqaallada, ama soo-dagsashada faylalka?</p>
+                            <div class="space-y-2">
+                                {% for value, label in form.platform_experience.field.choices %}
+                                    <label class="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                        <input type="radio" name="platform_experience" value="{{ value }}" required class="w-4 h-4 text-primary-600">
+                                        <span class="text-gray-700 dark:text-gray-300">{{ label }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dimension 4: Overall Satisfaction & Feedback -->
+                <div class="border-b border-gray-200 dark:border-gray-700 pb-6">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 text-sm font-bold">4</span>
+                            Dimension 4: Overall Satisfaction
+                        </h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-10">Qiimaynta Guud</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1 ml-10">Goal: Measure overall rating and get your feedback.</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-10">Ujeeddo: Caddaynta guud iyo helitaanka dhiirigelintaada.</p>
+                    </div>
+                    <div class="space-y-4 ml-10">
+                        <div class="space-y-2">
+                            <label class="text-base font-semibold text-gray-900 dark:text-white">How likely are you to recommend this course or website to a friend or colleague? (1 = Not likely, 10 = Very likely)</label>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Ilaa inta ayay tahay rajada aad koorsadan ama websaydhkan uguna soo jeedin lahayd saaxiib ama dadka aad wada shaqaysaan?</p>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                {% for value, label in form.recommend_rating.field.choices %}
+                                    <label class="flex items-center justify-center gap-2 cursor-pointer w-10 h-10 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-primary-500 dark:hover:border-primary-500 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors text-sm font-medium">
+                                        <input type="radio" name="recommend_rating" value="{{ value }}" required class="sr-only peer">
+                                        <span class="peer-checked:bg-primary-500 peer-checked:text-white w-full h-full flex items-center justify-center rounded-md">{{ value }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-base font-semibold text-gray-900 dark:text-white">What did you like MOST about this course? (Optional)</label>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Maxaa ahaa waxa ugu weyn ee aad ka heshay koorsadan?</p>
+                            {{ form.what_liked_most }}
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-base font-semibold text-gray-900 dark:text-white">What is ONE thing we can improve to make this course better? (Optional)</label>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Waa maxay hal wax oo aan hagaajin karno si aan koorsada ugu sii dhigno mid ka sii wanaagsan?</p>
+                            {{ form.what_to_improve }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Certificate Name -->
+                <div class="border-b border-gray-200 dark:border-gray-700 pb-6">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-green-600 dark:text-green-400 text-sm font-bold">🎓</span>
+                            Certificate Information
+                        </h3>
+                        
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1 ml-10">Enter your name exactly as you want it to appear on your certificate.</p>
+                        
+                    </div>
+                    <div class="space-y-4 ml-10">
+                        <div class="space-y-2">
+                            <label class="text-base font-semibold text-gray-900 dark:text-white">Full Name for Certificate *</label>
+                            
+                            {{ form.certificate_name }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-4">
+                    <button type="submit" class="w-full px-6 py-3 bg-gradient-to-r from-primary-500 to-indigo-500 hover:from-primary-600 hover:to-indigo-600 text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Submit Evaluation & Earn Certificate
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

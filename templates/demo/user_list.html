@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}User List - Developer Panel{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block page_subtitle %}View and manage all platform users{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+            <div>
+                <h2 class="font-display font-bold text-xl text-gray-900 dark:text-white">All Users</h2>
+                <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Total users: {{ users.count }}</p>
+            </div>
+            <a href="{% url 'create_user' %}" class="px-4 py-2 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-xl font-medium hover:shadow-lg hover:shadow-primary-500/25 transition-all duration-200">
+                Create New User
+            </a>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-gray-900/50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Username</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Email</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Role</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Joined</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Last Login</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for user in users %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white font-bold text-sm">
+                                    {{ user.username|first|upper }}
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900 dark:text-white">{{ user.username }}</p>
+                                    {% if user.profile.full_name %}
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ user.profile.full_name }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm text-gray-700 dark:text-gray-300">{{ user.email }}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if user.is_superuser %}
+                            <span class="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full text-xs font-medium">Admin</span>
+                            {% elif user.is_staff %}
+                            <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-xs font-medium">Staff</span>
+                            {% else %}
+                            <span class="px-2 py-1 bg-gray-100 dark:bg-gray-900/30 text-gray-600 dark:text-gray-400 rounded-full text-xs font-medium">User</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if user.is_active %}
+                            <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-xs font-medium">Active</span>
+                            {% else %}
+                            <span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-full text-xs font-medium">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm text-gray-700 dark:text-gray-300">{{ user.date_joined|date:"M d, Y" }}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm text-gray-700 dark:text-gray-300">
+                                {% if user.last_login %}
+                                {{ user.last_login|date:"M d, Y H:i" }}
+                                {% else %}
+                                <span class="text-gray-400 dark:text-gray-500">Never</span>
+                                {% endif %}
+                            </p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                {% if user != request.user and not user.is_superuser %}
+                                <form action="{% url 'toggle_user_status' user.id %}" method="post" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="px-3 py-1 text-xs rounded-lg transition-colors {% if user.is_active %}bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-200 dark:hover:bg-yellow-900/50{% else %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50{% endif %}">
+                                        {% if user.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                                <form action="{% url 'delete_user' user.id %}" method="post" class="inline" onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="px-3 py-1 text-xs rounded-lg bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">
+                                        Delete
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span class="text-xs text-gray-400 dark:text-gray-500">-</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-12 text-center">
+                            <p class="text-gray-500 dark:text-gray-400">No users found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="p-6 border-t border-gray-200 dark:border-gray-700">
+            <a href="{% url 'developer_panel' %}" class="text-sm text-primary-500 hover:text-primary-600 transition-colors">
+                ← Back to Developer Panel
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

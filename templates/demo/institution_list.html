@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Collaborating Institutions - Management{% endblock %}
+{% block page_title %}Collaborating Institution Management{% endblock %}
+{% block page_subtitle %}View and manage all collaborating institutions for joint certificates{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+            <div>
+                <h2 class="font-display font-bold text-xl text-gray-900 dark:text-white">All Collaborating Institutions</h2>
+                <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Total institutions: {{ institutions.count }}</p>
+            </div>
+            <a href="{% url 'institution_create' %}" class="px-4 py-2 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-xl font-medium hover:shadow-lg hover:shadow-primary-500/25 transition-all duration-200">
+                Create New Institution
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-gray-900/50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Institution Name</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Signatory Name</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Signatory Title</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Logo</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Signature</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Courses</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Created</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for institution in institutions %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center text-white font-bold text-sm">
+                                    {{ institution.name|first|upper }}
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900 dark:text-white">{{ institution.name }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm text-gray-700 dark:text-gray-300">{{ institution.signatory_name|default:"-" }}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm text-gray-700 dark:text-gray-300">{{ institution.signatory_title|default:"-" }}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if institution.logo %}
+                            <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-xs font-medium">Uploaded</span>
+                            {% else %}
+                            <span class="px-2 py-1 bg-gray-100 dark:bg-gray-900/30 text-gray-600 dark:text-gray-400 rounded-full text-xs font-medium">None</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if institution.signature %}
+                            <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-xs font-medium">Uploaded</span>
+                            {% else %}
+                            <span class="px-2 py-1 bg-gray-100 dark:bg-gray-900/30 text-gray-600 dark:text-gray-400 rounded-full text-xs font-medium">None</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm text-gray-700 dark:text-gray-300">{{ institution.courses.count }}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm text-gray-700 dark:text-gray-300">{{ institution.created_at|date:"M d, Y" }}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <a href="{% url 'institution_edit' institution.id %}" class="px-3 py-1 text-xs rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
+                                    Edit
+                                </a>
+                                {% if institution.courses.count == 0 %}
+                                <form action="{% url 'institution_delete' institution.id %}" method="post" class="inline" onsubmit="return confirm('Are you sure you want to delete this institution? This action cannot be undone.');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="px-3 py-1 text-xs rounded-lg bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">
+                                        Delete
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span class="text-xs text-gray-400 dark:text-gray-500">-</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="px-6 py-12 text-center">
+                            <p class="text-gray-500 dark:text-gray-400">No collaborating institutions found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="p-6 border-t border-gray-200 dark:border-gray-700">
+            <a href="{% url 'developer_panel' %}" class="text-sm text-primary-500 hover:text-primary-600 transition-colors">
+                ← Back to Developer Panel
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

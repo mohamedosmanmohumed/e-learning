@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Lessons - {{ module.title }}{% endblock %}
+
+{% block page_title %}Lessons{% endblock %}
+{% block page_subtitle %}{{ module.course.title }} > {{ module.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Back Button -->
+    <a href="{% url 'manage_modules' module.course.id %}" class="inline-flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-6 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to Modules
+    </a>
+
+    <!-- Create Lesson Form -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <h3 class="font-display font-bold text-xl text-gray-900 dark:text-white mb-4">Create New Lesson</h3>
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Title</label>
+                    {{ form.title }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">YouTube URL *</label>
+                    {{ form.youtube_url }}
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Order</label>
+                    {{ form.order }}
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
+                {{ form.description }}
+            </div>
+            <button type="submit" class="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition-colors">
+                Create Lesson
+            </button>
+        </form>
+    </div>
+
+    <!-- Lessons List -->
+    <div class="space-y-4">
+        <h3 class="font-display font-bold text-xl text-gray-900 dark:text-white">All Lessons</h3>
+        {% if lessons %}
+            <div class="space-y-3">
+                {% for lesson in lessons %}
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 font-semibold text-sm">
+                                        {{ forloop.counter }}
+                                    </span>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-900 dark:text-white">{{ lesson.title }}</h4>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Video ID: {{ lesson.youtube_video_id }}</p>
+                                    </div>
+                                </div>
+                                {% if lesson.description %}
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-2 ml-11">{{ lesson.description|truncatewords:10 }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="flex gap-2">
+                                <a href="{% url 'edit_lesson' lesson.id %}" class="px-3 py-2 bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-600 dark:text-primary-400 rounded-lg text-sm transition-colors">
+                                    Edit
+                                </a>
+                                <a href="{% url 'manage_materials' 'lesson' lesson.id %}" class="px-3 py-2 bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-lg text-sm transition-colors">
+                                    Materials
+                                </a>
+                                <a href="{% url 'delete_lesson' lesson.id %}" class="px-3 py-2 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 rounded-lg text-sm transition-colors" onclick="return confirm('Are you sure you want to delete this lesson?')">
+                                    Delete
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 p-8 text-center">
+                <p class="text-gray-500 dark:text-gray-400">No lessons created yet. Create your first lesson above!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

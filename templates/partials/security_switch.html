@@ -1,0 +1,11 @@
+{# Usage: {% include 'partials/security_switch.html' with setting='auto_logout' enabled=profile.auto_logout label='Auto-Logout' %} #}
+<form method="post" action="{% url 'update_security_setting' %}" class="flex-shrink-0">
+    {% csrf_token %}
+    <input type="hidden" name="setting" value="{{ setting }}">
+    <input type="hidden" name="value" value="{% if enabled %}off{% else %}on{% endif %}">
+    <button type="submit" role="switch" aria-checked="{% if enabled %}true{% else %}false{% endif %}" aria-label="{{ label }}"
+            title="Turn {{ label }} {% if enabled %}off{% else %}on{% endif %}"
+            class="relative w-14 h-8 rounded-full transition-colors duration-200 {% if enabled %}bg-gradient-to-r from-primary-500 to-accent-500{% else %}bg-gray-300 dark:bg-gray-600{% endif %}">
+        <span class="absolute left-1 top-1 w-6 h-6 bg-white rounded-full shadow transition-transform duration-200 {% if enabled %}translate-x-6{% endif %}"></span>
+    </button>
+</form>

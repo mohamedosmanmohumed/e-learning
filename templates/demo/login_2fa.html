@@ -1,0 +1,48 @@
+{% extends 'auth_base.html' %}
+
+{% block title %}Enter Login Code - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary-50 via-white to-accent-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+    <div class="max-w-md w-full space-y-8">
+        <div class="text-center">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 shadow-xl shadow-green-500/25 mb-6">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+            </div>
+            <h2 class="text-3xl font-display font-bold gradient-text">Two-Factor Authentication</h2>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">We sent a 6-digit login code to</p>
+            <p class="mt-1 text-sm font-medium text-gray-700 dark:text-gray-300">{{ masked_email }}</p>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl p-6 sm:p-8 border border-gray-100 dark:border-gray-700">
+            <form method="post" class="space-y-6" onsubmit="if(this.dataset.sent){return false;}this.dataset.sent='1';var b=this.querySelector('[type=submit]');if(b){b.disabled=true;b.classList.add('opacity-60');}">
+                {% csrf_token %}
+                <div>
+                    <label for="code" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Login code</label>
+                    <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus placeholder="000000"
+                           class="w-full px-4 py-3 rounded-xl border {% if code_error %}border-red-400{% else %}border-gray-200 dark:border-gray-700{% endif %} bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all text-center text-2xl tracking-widest">
+                    {% if code_error %}<p class="text-sm text-red-600 dark:text-red-400 mt-2">{{ code_error }}</p>{% endif %}
+                </div>
+                <button type="submit" class="w-full flex justify-center py-3 px-4 rounded-xl shadow-lg text-sm font-medium text-white bg-gradient-to-r from-primary-500 to-accent-500 hover:from-primary-600 hover:to-accent-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-all duration-200">
+                    Verify and log in
+                </button>
+            </form>
+
+            <form method="post" class="mt-6 text-center">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="resend">
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                    Didn't get the code?
+                    <button type="submit" class="font-medium text-primary-500 hover:text-primary-600 transition-colors">Send a new code</button>
+                </p>
+            </form>
+        </div>
+
+        <div class="text-center">
+            <a href="{% url 'login' %}" class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">← Back to login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

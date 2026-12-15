@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Expense - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+{% block page_title %}Edit Expense{% endblock %}
+{% block page_subtitle %}Admins only{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto space-y-6">
+    <a href="{% url 'expense_list' %}" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-primary-500">← Back to expenses</a>
+
+    <form method="post" class="bg-white dark:bg-gray-800 rounded-2xl p-5 sm:p-6 border border-gray-100 dark:border-gray-700 shadow-sm space-y-4">
+        {% csrf_token %}
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+            Added by <strong>{{ expense.created_by.username|default:"(deleted user)" }}</strong> on {{ expense.created_at|date:"M d, Y H:i" }}
+            {% if expense.updated_by %}<br>Last edited by <strong>{{ expense.updated_by.username }}</strong> on {{ expense.updated_at|date:"M d, Y H:i" }}{% endif %}
+        </p>
+        {% for field in form %}
+        <div>
+            <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ error }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+        <div class="flex flex-col-reverse sm:flex-row gap-3">
+            <a href="{% url 'expense_list' %}" class="text-center px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Cancel</a>
+            <button type="submit" class="sm:flex-1 px-6 py-3 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-semibold">Save changes</button>
+        </div>
+    </form>
+
+    <form method="post" action="{% url 'expense_delete' expense.id %}" onsubmit="return confirm('Delete this expense permanently?');" class="text-center">
+        {% csrf_token %}
+        <button type="submit" class="text-sm text-red-600 dark:text-red-400 hover:underline">Delete this expense</button>
+    </form>
+</div>
+{% endblock %}

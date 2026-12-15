@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ quiz.title }} - {{ module.title }}{% endblock %}
+
+{% block page_title %}{{ quiz.title }}{% endblock %}
+{% block page_subtitle %}{{ course.title }} / {{ module.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto pb-8">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <!-- Quiz Header -->
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-primary-50 to-accent-50 dark:from-primary-900/20 dark:to-accent-900/20">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ quiz.title }}</h1>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ course.title }} / {{ module.title }}</p>
+                </div>
+            </div>
+
+            {% if quiz.description %}
+                <p class="text-gray-700 dark:text-gray-300 mb-4">{{ quiz.description }}</p>
+            {% endif %}
+
+            <div class="flex items-center gap-4 text-sm">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-gray-700 dark:text-gray-300">Passing Score: <strong>{{ quiz.pass_percentage }}%</strong></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-gray-700 dark:text-gray-300">{{ questions|length }} Questions</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Form -->
+        <form id="quiz-form" method="post" class="p-6">
+            {% csrf_token %}
+
+            <div class="space-y-8">
+                <!-- Part A: Multiple Choice -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-sm font-bold text-primary-600 dark:text-primary-400">A</span>
+                        Part A: Choose the Best Answer (Multiple Choice)
+                    </h3>
+                    <div class="space-y-4">
+                        {% for question in questions %}
+                            {% if question.question_type == 'multiple_choice' %}
+                                <div class="bg-gray-50 dark:bg-gray-700/30 rounded-xl p-5 border border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-start gap-3 mb-4">
+                                        <div class="flex-1">
+                                            <p class="text-gray-900 dark:text-white font-medium leading-relaxed">{{ question.question_text }}</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-2">
+                                        {% for answer in question.answers.all %}
+                                            <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-white dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                                                <input type="radio" name="question_{{ question.id }}" value="{{ answer.id }}" required class="w-4 h-4 text-primary-600 focus:ring-primary-500 border-gray-300 dark:border-gray-600 dark:bg-gray-700">
+                                                <span class="text-gray-700 dark:text-gray-300">{{ answer.answer_text }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Part B: Fill in the Blanks -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-accent-100 dark:bg-accent-900/30 flex items-center justify-center text-sm font-bold text-accent-600 dark:text-accent-400">B</span>
+                        Part B: Fill in the Blanks
+                    </h3>
+                    <div class="space-y-4">
+                        {% for question in questions %}
+                            {% if question.question_type == 'fill_blank' %}
+                                <div class="bg-gray-50 dark:bg-gray-700/30 rounded-xl p-5 border border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-start gap-3 mb-4">
+                                        <div class="flex-1">
+                                            <p class="text-gray-900 dark:text-white font-medium leading-relaxed">{{ question.question_text }}</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-2">
+                                        {% for answer in question.answers.all %}
+                                            <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-white dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                                                <input type="radio" name="question_{{ question.id }}" value="{{ answer.id }}" required class="w-4 h-4 text-accent-600 focus:ring-accent-500 border-gray-300 dark:border-gray-600 dark:bg-gray-700">
+                                                <span class="text-gray-700 dark:text-gray-300">{{ answer.answer_text }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Part C: Choose the Best Word -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-sm font-bold text-purple-600 dark:text-purple-400">C</span>
+                        Part C: Choose the Best Word
+                    </h3>
+                    <div class="space-y-4">
+                        {% for question in questions %}
+                            {% if question.question_type == 'word_choice' %}
+                                <div class="bg-gray-50 dark:bg-gray-700/30 rounded-xl p-5 border border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-start gap-3 mb-4">
+                                        <div class="flex-1">
+                                            <p class="text-gray-900 dark:text-white font-medium leading-relaxed">{{ question.question_text }}</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-2">
+                                        {% for answer in question.answers.all %}
+                                            <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-white dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                                                <input type="radio" name="question_{{ question.id }}" value="{{ answer.id }}" required class="w-4 h-4 text-purple-600 focus:ring-purple-500 border-gray-300 dark:border-gray-600 dark:bg-gray-700">
+                                                <span class="text-gray-700 dark:text-gray-300">{{ answer.answer_text }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="mt-8 flex items-center justify-between">
+                <a href="{% url 'course_detail' course.id %}" class="flex items-center gap-2 px-6 py-3 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    Back to Course
+                </a>
+
+                <button type="submit" id="submit-btn" class="flex items-center gap-2 px-8 py-3 rounded-lg bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors shadow-lg shadow-primary-500/30">
+                    Submit Quiz
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </button>
+            </div>
+        </form>
+
+        <!-- Quiz Result Popup -->
+        <div id="quiz-result-popup" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden transform transition-all">
+                <!-- Loading State -->
+                <div id="loading-state" class="p-8 text-center">
+                    <div class="w-16 h-16 border-4 border-primary-200 border-t-primary-500 rounded-full animate-spin mx-auto mb-4"></div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Calculating Your Results...</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Please wait while we process your quiz</p>
+                </div>
+
+                <!-- Result State -->
+                <div id="result-state" class="hidden">
+                    <!-- Result Header -->
+                    <div id="result-header" class="p-6 text-center">
+                        <div id="result-icon" class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center"></div>
+                        <h3 id="result-title" class="text-2xl font-bold mb-2"></h3>
+                        <p id="result-subtitle" class="text-gray-600 dark:text-gray-400"></p>
+                    </div>
+
+                    <!-- Score Display -->
+                    <div class="px-6 pb-6">
+                        <div class="bg-gray-50 dark:bg-gray-700/30 rounded-xl p-6 text-center">
+                            <div class="text-5xl font-bold mb-2" id="score-display"></div>
+                            <div class="text-gray-600 dark:text-gray-400">
+                                <span id="correct-count"></span> / <span id="total-count"></span> Correct
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Improvement Tips -->
+                    <div id="improvement-section" class="px-6 pb-6">
+                        <h4 class="font-semibold text-gray-900 dark:text-white mb-3">What to Improve</h4>
+                        <ul id="improvement-list" class="space-y-2"></ul>
+                    </div>
+
+                    <!-- Incorrect Questions -->
+                    <div id="incorrect-section" class="px-6 pb-6 hidden">
+                        <h4 class="font-semibold text-gray-900 dark:text-white mb-3">Questions to Review</h4>
+                        <div id="incorrect-list" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="p-6 border-t border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row gap-3">
+                        <button id="retry-btn" class="flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            Try Again
+                        </button>
+                        <button id="continue-btn" class="flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors shadow-lg shadow-primary-500/30">
+                            Continue to Next Module
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+        const quizForm = document.getElementById('quiz-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const popup = document.getElementById('quiz-result-popup');
+        const loadingState = document.getElementById('loading-state');
+        const resultState = document.getElementById('result-state');
+        const resultHeader = document.getElementById('result-header');
+        const resultIcon = document.getElementById('result-icon');
+        const resultTitle = document.getElementById('result-title');
+        const resultSubtitle = document.getElementById('result-subtitle');
+        const scoreDisplay = document.getElementById('score-display');
+        const correctCount = document.getElementById('correct-count');
+        const totalCount = document.getElementById('total-count');
+        const improvementSection = document.getElementById('improvement-section');
+        const improvementList = document.getElementById('improvement-list');
+        const incorrectSection = document.getElementById('incorrect-section');
+        const incorrectList = document.getElementById('incorrect-list');
+        const retryBtn = document.getElementById('retry-btn');
+        const continueBtn = document.getElementById('continue-btn');
+
+        quizForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Show loading popup
+            popup.classList.remove('hidden');
+            popup.classList.add('flex');
+            loadingState.classList.remove('hidden');
+            resultState.classList.add('hidden');
+
+            // Submit via AJAX
+            const formData = new FormData(quizForm);
+            try {
+                const response = await fetch('', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await response.json();
+
+                // Hide loading, show result
+                loadingState.classList.add('hidden');
+                resultState.classList.remove('hidden');
+
+                // Update UI based on result
+                if (data.passed) {
+                    resultHeader.className = 'p-6 text-center bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20';
+                    resultIcon.className = 'w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center bg-green-100 dark:bg-green-900/30';
+                    resultIcon.innerHTML = '<svg class="w-10 h-10 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+                    resultTitle.className = 'text-2xl font-bold mb-2 text-green-600 dark:text-green-400';
+                    resultTitle.textContent = 'Congratulations!';
+                    resultSubtitle.textContent = 'You passed the quiz!';
+                    scoreDisplay.className = 'text-5xl font-bold mb-2 text-green-600 dark:text-green-400';
+                } else {
+                    resultHeader.className = 'p-6 text-center bg-gradient-to-r from-orange-50 to-amber-50 dark:from-orange-900/20 dark:to-amber-900/20';
+                    resultIcon.className = 'w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center bg-orange-100 dark:bg-orange-900/30';
+                    resultIcon.innerHTML = '<svg class="w-10 h-10 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+                    resultTitle.className = 'text-2xl font-bold mb-2 text-orange-600 dark:text-orange-400';
+                    resultTitle.textContent = 'Keep Trying!';
+                    resultSubtitle.textContent = `You need ${data.pass_percentage}% to pass`;
+                    scoreDisplay.className = 'text-5xl font-bold mb-2 text-orange-600 dark:text-orange-400';
+                }
+
+                scoreDisplay.textContent = data.score + '%';
+                correctCount.textContent = data.correct_count;
+                totalCount.textContent = data.total_count;
+
+                // Improvement tips
+                improvementList.innerHTML = '';
+                data.improvement_tips.forEach(tip => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400';
+                    li.innerHTML = `<svg class="w-5 h-5 text-primary-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>${tip}`;
+                    improvementList.appendChild(li);
+                });
+
+                // Incorrect questions
+                if (data.incorrect_questions && data.incorrect_questions.length > 0) {
+                    incorrectSection.classList.remove('hidden');
+                    incorrectList.innerHTML = '';
+                    data.incorrect_questions.forEach(q => {
+                        const div = document.createElement('div');
+                        div.className = 'bg-red-50 dark:bg-red-900/20 rounded-lg p-3';
+                        div.innerHTML = `
+                            <p class="text-sm font-medium text-gray-900 dark:text-white mb-1">${q.question}</p>
+                            <p class="text-xs text-red-600 dark:text-red-400">Your answer: ${q.your_answer}</p>
+                            <p class="text-xs text-green-600 dark:text-green-400">Correct answer: ${q.correct_answer}</p>
+                        `;
+                        incorrectList.appendChild(div);
+                    });
+                } else {
+                    incorrectSection.classList.add('hidden');
+                }
+
+                // Button visibility
+                if (data.can_continue) {
+                    continueBtn.classList.remove('hidden');
+                    continueBtn.onclick = () => {
+                        if (data.next_lesson_id) {
+                            window.location.href = `/lessons/${data.next_lesson_id}/`;
+                        } else {
+                            // Fallback to course detail if no lesson found
+                            window.location.href = `/courses/{{ course.id }}/`;
+                        }
+                    };
+                } else {
+                    continueBtn.classList.add('hidden');
+                }
+
+                retryBtn.onclick = () => {
+                    popup.classList.add('hidden');
+                    popup.classList.remove('flex');
+                    window.location.reload();
+                };
+
+            } catch (error) {
+                console.error('Error submitting quiz:', error);
+                alert('An error occurred. Please try again.');
+                popup.classList.add('hidden');
+                popup.classList.remove('flex');
+            }
+        });
+
+        // Close popup on outside click
+        popup.addEventListener('click', (e) => {
+            if (e.target === popup) {
+                popup.classList.add('hidden');
+                popup.classList.remove('flex');
+            }
+        });
+        </script>
+    </div>
+</div>
+{% endblock %}

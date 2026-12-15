@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz History - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+{% block page_title %}Quiz History{% endblock %}
+{% block page_subtitle %}View all your quiz attempts and scores{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto pb-8">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <!-- Header -->
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">Your Quiz Results</h2>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Track your progress across all courses</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center gap-1 px-3 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 rounded-full text-sm font-medium">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                        </svg>
+                        {{ quiz_attempts|length }} Attempts
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="p-6">
+            {% if quiz_attempts %}
+                {% if course_data %}
+                    {% for course, data in course_data.items %}
+                        <div class="mb-8 last:mb-0">
+                            <!-- Course Header -->
+                            <div class="flex items-center gap-4 mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
+                                <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white font-bold flex-shrink-0">
+                                    {{ course.title|slice:":1"|upper }}
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-gray-900 dark:text-white">{{ course.title }}</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">{{ data.attempts|length }} quiz attempt{{ data.attempts|length|pluralize }}</p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-2xl font-bold text-primary-600 dark:text-primary-400">
+                                        {% if data.best_score %}{{ data.best_score }}%{% else %}--{% endif %}
+                                    </div>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">Best Score</p>
+                                </div>
+                            </div>
+
+                            <!-- Quiz Attempts List -->
+                            <div class="space-y-3">
+                                {% for attempt in data.attempts %}
+                                    <div class="flex items-center gap-4 p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 {% if attempt.passed %}bg-green-100 dark:bg-green-900/30{% else %}bg-orange-100 dark:bg-orange-900/30{% endif %}">
+                                            {% if attempt.passed %}
+                                                <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                </svg>
+                                            {% else %}
+                                                <svg class="w-5 h-5 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                                </svg>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="font-medium text-gray-900 dark:text-white">{{ attempt.quiz.title }}</p>
+                                            <p class="text-sm text-gray-500 dark:text-gray-400">{{ attempt.quiz.module.title }}</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-lg font-bold {% if attempt.passed %}text-green-600 dark:text-green-400{% else %}text-orange-600 dark:text-orange-400{% endif %}">
+                                                {{ attempt.score }}%
+                                            </div>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                                {{ attempt.attempted_at|date:"M d, Y H:i" }}
+                                            </p>
+                                        </div>
+                                        <a href="{% url 'course_detail' course.id %}" class="px-4 py-2 text-sm font-medium text-primary-500 hover:text-primary-600 transition-colors">
+                                            View Course
+                                        </a>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="space-y-3">
+                        {% for attempt in quiz_attempts %}
+                            <div class="flex items-center gap-4 p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 {% if attempt.passed %}bg-green-100 dark:bg-green-900/30{% else %}bg-orange-100 dark:bg-orange-900/30{% endif %}">
+                                    {% if attempt.passed %}
+                                        <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                    {% else %}
+                                        <svg class="w-5 h-5 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                        </svg>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-900 dark:text-white">{{ attempt.quiz.title }}</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">{{ attempt.quiz.module.course.title }} > {{ attempt.quiz.module.title }}</p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold {% if attempt.passed %}text-green-600 dark:text-green-400{% else %}text-orange-600 dark:text-orange-400{% endif %}">
+                                        {{ attempt.score }}%
+                                    </div>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                                        {{ attempt.attempted_at|date:"M d, Y H:i" }}
+                                    </p>
+                                </div>
+                                <a href="{% url 'course_detail' attempt.quiz.module.course.id %}" class="px-4 py-2 text-sm font-medium text-primary-500 hover:text-primary-600 transition-colors">
+                                    View Course
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <!-- Empty State -->
+                <div class="text-center py-12">
+                    <div class="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Quiz Attempts Yet</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">You haven't taken any quizzes yet. Start learning and test your knowledge!</p>
+                    <a href="{% url 'course_list' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-lg transition-colors">
+                        Browse Courses
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

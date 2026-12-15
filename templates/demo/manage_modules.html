@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Modules - {{ course.title }}{% endblock %}
+
+{% block page_title %}Modules{% endblock %}
+{% block page_subtitle %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Back Button -->
+    <a href="{% url 'manage_courses' %}" class="inline-flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-6 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to Courses
+    </a>
+
+    <!-- Create Module Form -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <h3 class="font-display font-bold text-xl text-gray-900 dark:text-white mb-4">Create New Module</h3>
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Title</label>
+                    {{ form.title }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Order</label>
+                    {{ form.order }}
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
+                {{ form.description }}
+            </div>
+            <button type="submit" class="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition-colors">
+                Create Module
+            </button>
+        </form>
+    </div>
+
+    <!-- Modules List -->
+    <div class="space-y-4">
+        <h3 class="font-display font-bold text-xl text-gray-900 dark:text-white">All Modules</h3>
+        {% if modules %}
+            <div class="space-y-3">
+                {% for module in modules %}
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-900 dark:text-white">Module {{ forloop.counter }}: {{ module.title }}</h4>
+                                {% if module.description %}
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{{ module.description|truncatewords:10 }}</p>
+                                {% endif %}
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">{{ module.lessons.count }} lesson{{ module.lessons.count|pluralize }}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <a href="{% url 'manage_lessons' module.id %}" class="px-3 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg text-sm transition-colors">
+                                    Lessons
+                                </a>
+                                <a href="{% url 'manage_materials' 'module' module.id %}" class="px-3 py-2 bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-lg text-sm transition-colors">
+                                    Materials
+                                </a>
+                                <a href="{% url 'edit_module' module.id %}" class="px-3 py-2 bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-600 dark:text-primary-400 rounded-lg text-sm transition-colors">
+                                    Edit
+                                </a>
+                                <a href="{% url 'delete_module' module.id %}" class="px-3 py-2 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 rounded-lg text-sm transition-colors" onclick="return confirm('Are you sure you want to delete this module?')">
+                                    Delete
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 p-8 text-center">
+                <p class="text-gray-500 dark:text-gray-400">No modules created yet. Create your first module above!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

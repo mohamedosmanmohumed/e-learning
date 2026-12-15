@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if course %}Edit Course{% else %}Create Course{% endif %} - Instructor{% endblock %}
+{% block page_title %}{% if course %}Edit Course{% else %}Create Course{% endif %}{% endblock %}
+{% block page_subtitle %}{% if course %}Update your course details{% else %}Create a new course{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 md:p-10">
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Course Title</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.title.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.description.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Thumbnail</label>
+                {{ form.thumbnail }}
+                {% if form.thumbnail.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.thumbnail.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Thumbnail URL</label>
+                {{ form.thumbnail_url }}
+                {% if form.thumbnail_url.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.thumbnail_url.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category</label>
+                {{ form.category }}
+                {% if form.category.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.category.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Price</label>
+                    {{ form.price }}
+                    {% if form.price.errors %}
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.price.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Original Price (optional)</label>
+                    {{ form.original_price }}
+                    {% if form.original_price.errors %}
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.original_price.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                {{ form.is_free }}
+                <label class="text-sm text-gray-700 dark:text-gray-300">Free Course</label>
+                {% if form.is_free.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.is_free.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="flex items-center gap-4">
+                {{ form.is_published }}
+                <label class="text-sm text-gray-700 dark:text-gray-300">Publish Course</label>
+                {% if form.is_published.errors %}
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.is_published.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="pt-4 flex gap-4">
+                <button type="submit" class="flex-1 px-6 py-3 bg-gradient-to-r from-primary-500 to-accent-500 hover:from-primary-600 hover:to-accent-600 text-white font-semibold rounded-xl transition-colors">
+                    {% if course %}Update Course{% else %}Create Course{% endif %}
+                </button>
+                <a href="{% url 'instructor_courses' %}" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold rounded-xl transition-colors">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

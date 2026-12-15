@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Course Evaluations - {{ course.title }}{% endblock %}
+{% block page_title %}Course Evaluations{% endblock %}
+{% block page_subtitle %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="mb-6">
+        <a href="{% url 'analytics' %}" class="text-sm text-primary-500 hover:text-primary-600 transition-colors">
+            ← Back to Analytics
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Total Evaluations</p>
+            <p class="text-xl sm:text-3xl font-display font-bold text-gray-900 dark:text-white mt-1">{{ total_evaluations }}</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Avg. Recommend</p>
+            <p class="text-xl sm:text-3xl font-display font-bold text-gray-900 dark:text-white mt-1">{{ avg_recommend }}/10</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Avg. Content Clarity</p>
+            <p class="text-xl sm:text-3xl font-display font-bold text-gray-900 dark:text-white mt-1">{{ avg_content_clarity }}/4</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Avg. Instructor</p>
+            <p class="text-xl sm:text-3xl font-display font-bold text-gray-900 dark:text-white mt-1">{{ avg_instructor_effectiveness }}/4</p>
+        </div>
+    </div>
+
+    <!-- Detailed Ratings -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 border border-gray-100 dark:border-gray-700 shadow-sm mb-8">
+        <h3 class="font-display font-bold text-lg text-gray-900 dark:text-white mb-6">Detailed Ratings</h3>
+        <div class="space-y-6">
+            <div>
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="text-gray-600 dark:text-gray-400">Content Clarity</span>
+                    <span class="font-semibold text-gray-900 dark:text-white">{{ avg_content_clarity }}/4</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                    <div class="bg-primary-500 h-3 rounded-full transition-all" style="width: {{ avg_content_clarity|floatformat:0 }}%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="text-gray-600 dark:text-gray-400">Learning Goals Achieved</span>
+                    <span class="font-semibold text-gray-900 dark:text-white">{{ avg_goals_achieved }}/4</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                    <div class="bg-green-500 h-3 rounded-full transition-all" style="width: {{ avg_goals_achieved|floatformat:0 }}%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="text-gray-600 dark:text-gray-400">Instructor Effectiveness</span>
+                    <span class="font-semibold text-gray-900 dark:text-white">{{ avg_instructor_effectiveness }}/4</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                    <div class="bg-blue-500 h-3 rounded-full transition-all" style="width: {{ avg_instructor_effectiveness|floatformat:0 }}%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="text-gray-600 dark:text-gray-400">Video Quality</span>
+                    <span class="font-semibold text-gray-900 dark:text-white">{{ avg_video_quality }}/3</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                    <div class="bg-purple-500 h-3 rounded-full transition-all" style="width: {{ avg_video_quality|floatformat:0 }}%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="text-gray-600 dark:text-gray-400">Pricing Value</span>
+                    <span class="font-semibold text-gray-900 dark:text-white">{{ avg_pricing_value }}/5</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                    <div class="bg-yellow-500 h-3 rounded-full transition-all" style="width: {{ avg_pricing_value|floatformat:0 }}%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="text-gray-600 dark:text-gray-400">Platform Experience</span>
+                    <span class="font-semibold text-gray-900 dark:text-white">{{ avg_platform_experience }}/3</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                    <div class="bg-pink-500 h-3 rounded-full transition-all" style="width: {{ avg_platform_experience|floatformat:0 }}%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="text-gray-600 dark:text-gray-400">Recommend Rating</span>
+                    <span class="font-semibold text-gray-900 dark:text-white">{{ avg_recommend }}/10</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                    <div class="bg-indigo-500 h-3 rounded-full transition-all" style="width: {{ avg_recommend|floatformat:0 }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommend Distribution -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 border border-gray-100 dark:border-gray-700 shadow-sm mb-8">
+        <h3 class="font-display font-bold text-lg text-gray-900 dark:text-white mb-6">Recommend Rating Distribution</h3>
+        <div class="space-y-3">
+            {% for rating, count in recommend_distribution.items %}
+            <div class="flex items-center gap-4">
+                <span class="w-12 text-sm text-gray-600 dark:text-gray-400">{{ rating }}/10</span>
+                <div class="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-4">
+                    <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-4 rounded-full transition-all" style="width: {% if total_evaluations > 0 %}{{ count|floatformat:0 }}{% else %}0{% endif %}%"></div>
+                </div>
+                <span class="w-12 text-sm font-semibold text-gray-900 dark:text-white">{{ count }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Individual Evaluations -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 border border-gray-100 dark:border-gray-700 shadow-sm">
+        <h3 class="font-display font-bold text-lg text-gray-900 dark:text-white mb-6">Individual Evaluations</h3>
+        {% if evaluations %}
+        <div class="space-y-6">
+            {% for evaluation in evaluations %}
+            <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-6">
+                <div class="flex items-start justify-between mb-4">
+                    <div>
+                        <p class="font-semibold text-gray-900 dark:text-white">{{ evaluation.user.username }}</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ evaluation.submitted_at|date:"M d, Y H:i" }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ evaluation.recommend_rating }}/10</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Recommend</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+                    <div class="text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Content:</span>
+                        <span class="ml-2 font-medium text-gray-900 dark:text-white">{{ evaluation.material_clarity }}/4</span>
+                    </div>
+                    <div class="text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Goals:</span>
+                        <span class="ml-2 font-medium text-gray-900 dark:text-white">{{ evaluation.learning_goals_achieved }}/4</span>
+                    </div>
+                    <div class="text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Instructor:</span>
+                        <span class="ml-2 font-medium text-gray-900 dark:text-white">{{ evaluation.instructor_effectiveness }}/4</span>
+                    </div>
+                    <div class="text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Video:</span>
+                        <span class="ml-2 font-medium text-gray-900 dark:text-white">{{ evaluation.video_audio_quality }}/3</span>
+                    </div>
+                    <div class="text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Pricing:</span>
+                        <span class="ml-2 font-medium text-gray-900 dark:text-white">{{ evaluation.pricing_value }}/5</span>
+                    </div>
+                    <div class="text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Platform:</span>
+                        <span class="ml-2 font-medium text-gray-900 dark:text-white">{{ evaluation.platform_experience }}/3</span>
+                    </div>
+                </div>
+                {% if evaluation.what_liked_most %}
+                <div class="mb-3">
+                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">What they liked most:</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ evaluation.what_liked_most }}</p>
+                </div>
+                {% endif %}
+                {% if evaluation.what_to_improve %}
+                <div>
+                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Suggested improvement:</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ evaluation.what_to_improve }}</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 dark:text-gray-400 text-center py-8">No evaluations yet for this course.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

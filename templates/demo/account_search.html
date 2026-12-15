@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Recovery - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+{% block page_title %}Account Recovery{% endblock %}
+{% block page_subtitle %}Help a client who lost access to their account{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+    <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-4 sm:p-5 text-sm text-blue-800 dark:text-blue-300">
+        <p class="font-semibold mb-1">Before you recover an account</p>
+        <p>Confirm the client's identity first, for example by calling the phone number on their purchases or checking a payment reference. Recovery never deletes courses, payments or progress.</p>
+    </div>
+
+    <form method="get" class="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+        <label for="q" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Find the client's account</label>
+        <div class="flex flex-col sm:flex-row gap-2">
+            <input id="q" type="search" name="q" value="{{ query }}" autofocus placeholder="Username, email, full name or phone number"
+                   class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+            <button type="submit" class="px-6 py-3 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium">Search</button>
+        </div>
+    </form>
+
+    {% if query %}
+    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-700">
+            <h3 class="font-semibold text-gray-900 dark:text-white">{{ results|length }} result{{ results|length|pluralize }} for "{{ query }}"</h3>
+        </div>
+        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+            {% for u in results %}
+            <a href="{% url 'account_detail' u.id %}" class="flex items-center gap-4 p-4 hover:bg-gray-50 dark:hover:bg-gray-700/40 transition-colors">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white font-bold flex-shrink-0">{{ u.username|first|upper }}</div>
+                <div class="min-w-0 flex-1">
+                    <p class="font-medium text-gray-900 dark:text-white truncate">{{ u.profile.full_name|default:u.username }} <span class="text-gray-400 font-normal">@{{ u.username }}</span></p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ u.email|default:"No email" }}{% if u.profile.phone_number %} &middot; {{ u.profile.phone_number }}{% endif %}</p>
+                </div>
+                <div class="text-right flex-shrink-0">
+                    <p class="text-sm text-gray-700 dark:text-gray-300">{{ u.paid_courses }} course{{ u.paid_courses|pluralize }}</p>
+                    {% if not u.is_active %}<span class="text-xs font-medium text-red-600 dark:text-red-400">Locked</span>{% endif %}
+                </div>
+            </a>
+            {% empty %}
+            <p class="p-6 text-center text-sm text-gray-500 dark:text-gray-400">No accounts found. Try their phone number or part of their email.</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-gray-100 dark:border-gray-700">
+            <h3 class="font-semibold text-gray-900 dark:text-white">Recent recoveries</h3>
+        </div>
+        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+            {% for log in recent_logs %}
+            <a href="{% url 'account_detail' log.user.id %}" class="block p-4 hover:bg-gray-50 dark:hover:bg-gray-700/40">
+                <div class="flex items-center justify-between gap-3">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ log.user.username }}</p>
+                    <span class="text-xs text-gray-400 flex-shrink-0">{{ log.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 truncate">by {{ log.performed_by.username|default:"(deleted user)" }} &middot; {{ log.reason }}</p>
+            </a>
+            {% empty %}
+            <p class="p-6 text-center text-sm text-gray-500 dark:text-gray-400">No recoveries yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

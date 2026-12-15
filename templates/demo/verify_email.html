@@ -1,0 +1,55 @@
+{% extends 'auth_base.html' %}
+
+{% block title %}Verify Email - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary-50 via-white to-accent-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Logo and Header -->
+        <div class="text-center">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500 to-accent-500 shadow-xl shadow-primary-500/25 mb-6 animate-float">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <h2 class="text-3xl font-display font-bold gradient-text">Verify Your Email</h2>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">Enter the 6-digit code sent to your email</p>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ email }}</p>
+        </div>
+
+        <!-- Verification Form -->
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl p-8 border border-gray-100 dark:border-gray-700">
+            <form method="post" class="space-y-6" onsubmit="if(this.dataset.sent){return false;}this.dataset.sent='1';var b=this.querySelector('[type=submit]');if(b){b.disabled=true;b.classList.add('opacity-60');}">
+                {% csrf_token %}
+                
+                <div>
+                    <label for="{{ form.otp_code.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Verification Code
+                    </label>
+                    {{ form.otp_code }}
+                </div>
+
+                <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-lg text-sm font-medium text-white bg-gradient-to-r from-primary-500 to-accent-500 hover:from-primary-600 hover:to-accent-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-all duration-200 hover:shadow-xl hover:shadow-primary-500/25">
+                    Verify Email
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                    Didn't receive the code?
+                    <a href="{% url 'resend_otp' %}" class="font-medium text-primary-500 hover:text-primary-600 transition-colors">
+                        Resend code
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Additional Links -->
+        <div class="text-center">
+            <a href="{% url 'signup' %}" class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
+                ← Back to sign up
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

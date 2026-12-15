@@ -1,0 +1,361 @@
+{% extends 'base.html' %}
+
+{% block title %}Courses - {{ site_config.site_name|default:"E-Learning Platform" }}{% endblock %}
+
+{% block page_title %}All Courses{% endblock %}
+{% block page_subtitle %}Explore our available courses{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <!-- Search Bar (Always Visible) -->
+    <form method="get" class="mb-4 sm:mb-6">
+        <div class="flex gap-2">
+            <div class="relative flex-1">
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Search courses..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+            </div>
+            <button type="submit" class="px-4 sm:px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white rounded-xl transition-colors font-medium whitespace-nowrap">
+                Search
+            </button>
+        </div>
+    </form>
+
+    <!-- Mobile Results Header -->
+    <div class="sm:hidden flex items-center justify-between mb-4">
+        <div>
+            {% if search_query %}
+                <p class="text-sm text-gray-600 dark:text-gray-400">Results for '{{ search_query }}'</p>
+            {% else %}
+                <p class="text-sm text-gray-600 dark:text-gray-400">All courses</p>
+            {% endif %}
+            <p class="text-xs text-gray-500 dark:text-gray-400">{{ courses|length }} result{{ courses|length|pluralize }}</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <button type="button" id="filters-toggle" class="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17a1 1 0 01-1 1H4a1 1 0 01-1-1V4z"/>
+                </svg>
+                Filters
+            </button>
+            <div class="relative">
+                <select name="sort" class="appearance-none px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 pr-8" onchange="this.form.submit()">
+                    <option value="">Most Relevant</option>
+                    <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                </select>
+                <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Filters Drawer -->
+    <div id="mobile-filters" class="sm:hidden hidden fixed inset-0 z-50">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" id="mobile-filters-overlay"></div>
+        <form method="get" class="absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-800 rounded-t-2xl shadow-2xl transform transition-transform max-h-[80vh] overflow-y-auto" id="mobile-filters-content">
+            <input type="hidden" name="search" value="{{ search_query }}">
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                <h3 class="font-semibold text-gray-900 dark:text-white">Filters</h3>
+                <button type="button" id="close-filters" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-4 space-y-4">
+                <!-- Category -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category</label>
+                    <select name="category" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                        <option value="">All Categories</option>
+                        {% for value, label in categories %}
+                            <option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!-- Free Filter -->
+                <div>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="free" value="true" {% if free_only == 'true' %}checked{% endif %} class="w-5 h-5 text-primary-500 rounded focus:ring-primary-500">
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Free courses only</span>
+                    </label>
+                </div>
+                <!-- View Toggle -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">View</label>
+                    <div class="flex gap-2">
+                        <button type="button" id="card-view-btn-mobile-drawer" class="flex-1 py-3 rounded-xl bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 font-medium text-sm" onclick="setView('card'); closeMobileFilters();">
+                            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                            </svg>
+                            Card
+                        </button>
+                        <button type="button" id="list-view-btn-mobile-drawer" class="flex-1 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 font-medium text-sm" onclick="setView('list'); closeMobileFilters();">
+                            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                            </svg>
+                            List
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+                <button type="submit" class="w-full py-3 bg-primary-500 hover:bg-primary-600 text-white rounded-xl font-medium">
+                    Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Desktop Filters Section -->
+    <form method="get" class="hidden sm:block bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6 mb-6 sm:mb-8">
+        <div class="flex flex-wrap gap-3 sm:gap-4">
+            <!-- Category Filter -->
+            <div class="flex-none">
+                <select name="category" class="px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    {% for value, label in categories %}
+                        <option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Sort -->
+            <div class="flex-none">
+                <select name="sort" class="px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all" onchange="this.form.submit()">
+                    <option value="">Sort by</option>
+                    <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                </select>
+            </div>
+
+            <!-- Free Filter -->
+            <div class="flex items-center gap-2 flex-none">
+                <label class="flex items-center gap-2 cursor-pointer py-3 px-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                    <input type="checkbox" name="free" value="true" {% if free_only == 'true' %}checked{% endif %} class="w-5 h-5 text-primary-500 rounded focus:ring-primary-500" onchange="this.form.submit()">
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Free only</span>
+                </label>
+            </div>
+
+            <!-- View Toggle (Desktop only) -->
+            <div class="hidden sm:flex items-center gap-2 border-l border-gray-200 dark:border-gray-700 pl-4 flex-none">
+                <button type="button" id="card-view-btn" class="p-2 rounded-lg bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400" onclick="setView('card')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    </svg>
+                </button>
+                <button type="button" id="list-view-btn" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400" onclick="setView('list')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </form>
+
+    {% if courses %}
+        <!-- Card View -->
+        <div id="card-view" class="hidden sm:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for course in courses %}
+                <a href="{% url 'course_detail' course.id %}" class="group">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200 dark:border-gray-700">
+                        {% if course.thumbnail_src %}
+                            <div class="aspect-video w-full overflow-hidden">
+                                <img src="{{ course.thumbnail_src }}" alt="{{ course.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            </div>
+                        {% else %}
+                            <div class="aspect-video w-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center">
+                                <svg class="w-16 h-16 text-white opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                            </div>
+                        {% endif %}
+                        <div class="p-6">
+                            <h3 class="font-display font-bold text-xl text-gray-900 dark:text-white mb-2 group-hover:text-primary-500 transition-colors">{{ course.title }}</h3>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm line-clamp-2 mb-4">{{ course.description }}</p>
+                            <div class="flex items-center gap-2 mb-4">
+                                {% if course.instructor.profile_image %}
+                                    <img src="{{ course.instructor.profile_image.url }}" alt="{{ course.instructor.full_name }}" class="w-6 h-6 rounded-full object-cover">
+                                {% else %}
+                                    <div class="w-6 h-6 rounded-full bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center text-white text-xs font-bold">
+                                        {{ course.instructor.full_name|first|upper }}
+                                    </div>
+                                {% endif %}
+                                <span class="text-xs text-gray-500 dark:text-gray-400">{{ course.instructor.full_name }}</span>
+                            </div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs text-gray-500 dark:text-gray-400">
+                                        <span class="font-medium">{{ course.modules.count }}</span> module{{ course.modules.count|pluralize }}
+                                    </span>
+                                    <span class="px-2 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 rounded-full text-xs font-medium">
+                                        {{ course.get_category_display }}
+                                    </span>
+                                </div>
+                                {% if course.discount_percentage and not course.is_free %}
+                                    <span class="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full text-xs font-medium">
+                                        {{ course.discount_percentage }}% OFF
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    {% if course.is_free %}
+                                        <span class="text-xl font-bold text-green-600 dark:text-green-400">Free</span>
+                                    {% else %}
+                                        {% if course.original_price %}
+                                            <span class="text-gray-400 line-through text-sm">${{ course.original_price }}</span>
+                                        {% endif %}
+                                        <span class="text-xl font-bold text-primary-600 dark:text-primary-400">${{ course.price }}</span>
+                                    {% endif %}
+                                </div>
+                                <span class="text-primary-500 font-medium text-sm group-hover:translate-x-1 transition-transform">
+                                    View Course →
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+
+        <!-- List View (Mobile Default) -->
+        <div id="list-view" class="block space-y-2 sm:space-y-3 sm:hidden">
+            {% for course in courses %}
+                <a href="{% url 'course_detail' course.id %}" class="group block">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-3 sm:gap-4 p-3 sm:p-4">
+                            <!-- Thumbnail -->
+                            {% if course.thumbnail_src %}
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 overflow-hidden rounded-lg flex-shrink-0">
+                                    <img src="{{ course.thumbnail_src }}" alt="{{ course.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                </div>
+                            {% else %}
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-primary-500 to-accent-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-8 h-8 text-white opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                    </svg>
+                                </div>
+                            {% endif %}
+
+                            <!-- Title -->
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-display font-bold text-sm sm:text-base text-gray-900 dark:text-white group-hover:text-primary-500 transition-colors truncate">{{ course.title }}</h3>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-xs text-gray-500 dark:text-gray-400">{{ course.modules.count }} module{{ course.modules.count|pluralize }}</span>
+                                    <span class="px-2 py-0.5 bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 rounded-full text-xs font-medium">
+                                        {{ course.get_category_display }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Price -->
+                            <div class="flex-shrink-0 text-right">
+                                {% if course.is_free %}
+                                    <span class="text-base sm:text-lg font-bold text-green-600 dark:text-green-400">Free</span>
+                                {% else %}
+                                    {% if course.original_price %}
+                                        <span class="text-xs text-gray-400 line-through">${{ course.original_price }}</span>
+                                    {% endif %}
+                                    <span class="text-base sm:text-lg font-bold text-primary-600 dark:text-primary-400">${{ course.price }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-16">
+            <div class="w-24 h-24 mx-auto mb-6 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center">
+                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">No courses available yet</h3>
+            <p class="text-gray-600 dark:text-gray-400">Check back later for new courses!</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+// View toggle functionality
+function setView(view) {
+    const cardView = document.getElementById('card-view');
+    const listView = document.getElementById('list-view');
+    const cardBtn = document.getElementById('card-view-btn');
+    const listBtn = document.getElementById('list-view-btn');
+    const cardBtnMobile = document.getElementById('card-view-btn-mobile-drawer');
+    const listBtnMobile = document.getElementById('list-view-btn-mobile-drawer');
+
+    if (view === 'card') {
+        cardView.classList.remove('hidden');
+        listView.classList.add('hidden');
+        // Desktop buttons
+        if (cardBtn) {
+            cardBtn.classList.add('bg-primary-100', 'dark:bg-primary-900/30', 'text-primary-600', 'dark:text-primary-400');
+            cardBtn.classList.remove('hover:bg-gray-100', 'dark:hover:bg-gray-700', 'text-gray-500', 'dark:text-gray-400');
+        }
+        if (listBtn) {
+            listBtn.classList.remove('bg-primary-100', 'dark:bg-primary-900/30', 'text-primary-600', 'dark:text-primary-400');
+            listBtn.classList.add('hover:bg-gray-100', 'dark:hover:bg-gray-700', 'text-gray-500', 'dark:text-gray-400');
+        }
+        // Mobile buttons
+        if (cardBtnMobile) {
+            cardBtnMobile.classList.add('bg-primary-100', 'dark:bg-primary-900/30', 'text-primary-600', 'dark:text-primary-400');
+            cardBtnMobile.classList.remove('hover:bg-gray-100', 'dark:hover:bg-gray-700', 'text-gray-500', 'dark:text-gray-400');
+        }
+        if (listBtnMobile) {
+            listBtnMobile.classList.remove('bg-primary-100', 'dark:bg-primary-900/30', 'text-primary-600', 'dark:text-primary-400');
+            listBtnMobile.classList.add('hover:bg-gray-100', 'dark:hover:bg-gray-700', 'text-gray-500', 'dark:text-gray-400');
+        }
+    } else {
+        cardView.classList.add('hidden');
+        listView.classList.remove('hidden');
+        // Desktop buttons
+        if (cardBtn) {
+            cardBtn.classList.remove('bg-primary-100', 'dark:bg-primary-900/30', 'text-primary-600', 'dark:text-primary-400');
+            cardBtn.classList.add('hover:bg-gray-100', 'dark:hover:bg-gray-700', 'text-gray-500', 'dark:text-gray-400');
+        }
+        if (listBtn) {
+            listBtn.classList.add('bg-primary-100', 'dark:bg-primary-900/30', 'text-primary-600', 'dark:text-primary-400');
+            listBtn.classList.remove('hover:bg-gray-100', 'dark:hover:bg-gray-700', 'text-gray-500', 'dark:text-gray-400');
+        }
+        // Mobile buttons
+        if (cardBtnMobile) {
+            cardBtnMobile.classList.remove('bg-primary-100', 'dark:bg-primary-900/30', 'text-primary-600', 'dark:text-primary-400');
+            cardBtnMobile.classList.add('hover:bg-gray-100', 'dark:hover:bg-gray-700', 'text-gray-500', 'dark:text-gray-400');
+        }
+        if (listBtnMobile) {
+            listBtnMobile.classList.add('bg-primary-100', 'dark:bg-primary-900/30', 'text-primary-600', 'dark:text-primary-400');
+            listBtnMobile.classList.remove('hover:bg-gray-100', 'dark:hover:bg-gray-700', 'text-gray-500', 'dark:text-gray-400');
+        }
+    }
+}
+
+// Mobile filters drawer
+function openMobileFilters() {
+    document.getElementById('mobile-filters').classList.remove('hidden');
+}
+
+function closeMobileFilters() {
+    document.getElementById('mobile-filters').classList.add('hidden');
+}
+
+document.getElementById('filters-toggle').addEventListener('click', openMobileFilters);
+document.getElementById('close-filters').addEventListener('click', closeMobileFilters);
+document.getElementById('mobile-filters-overlay').addEventListener('click', closeMobileFilters);
+
+// Set default view - list view for mobile, card view for desktop
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.innerWidth < 640) {
+        setView('list'); // Mobile: default to list view
+    } else {
+        setView('card'); // Desktop: default to card view
+    }
+});
+</script>
+{% endblock %}
